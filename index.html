@@ -149,6 +149,21 @@
     <p class="note" data-field="rewardNote">Under wraps until the prizes are announced.</p>
   </section>
 
+  <section class="block seats" id="seats" data-c="6.6" aria-labelledby="seats-title" data-seats>
+    <p class="kicker">Registration</p>
+    <h2 class="display" id="seats-title">Registrations are limited to the first <em>15&nbsp;teams</em> only.</h2>
+    <div role="timer" aria-live="off" data-seats-clock hidden>
+      <span class="sr" data-seats-spoken></span>
+      <ul class="trio seats-clock" aria-hidden="true">
+        <li><b>Days</b><span class="honk" data-unit="d"></span></li>
+        <li><b>Hours</b><span class="honk" data-unit="h"></span></li>
+        <li><b>Minutes</b><span class="honk" data-unit="m"></span></li>
+        <li><b>Seconds</b><span class="honk" data-unit="s"></span></li>
+      </ul>
+    </div>
+    <p class="note" data-seats-note>Registration is open from 28 December 2026 until the end of 4 January 2027, India time.</p>
+  </section>
+
   <section class="block join" id="register" data-c="7.25" aria-labelledby="join-title">
     <h2 class="join-title" id="join-title">Join the <em>mission</em></h2>
     <p class="join-sub"><span data-field="closingLine">Seats are for certified FDEs. Closing date to be announced.</span></p>
@@ -203,6 +218,7 @@
 </div>
 
 <script src="js/content.js"></script>
+<script src="js/seats.js"></script>
 <script src="js/app.js" onerror="TRON_FALLBACK()"></script>
 </body>
 </html>

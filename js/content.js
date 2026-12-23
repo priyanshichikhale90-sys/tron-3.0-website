@@ -9,19 +9,19 @@
  * Dates: ISO format with your timezone offset, e.g. '2027-02-14T09:30:00+05:30'.
  */
 window.TRON_CONTENT = {
-  launch: null,          // Hackathon start, e.g. '2027-02-14T09:30:00+05:30'
-  launchEnd: null,       // Optional: when building ends (used for the calendar entry)
-  finale: null,          // Finale / demo day, e.g. '2027-02-16T16:00:00+05:30'
-  registrationCloses: null, // e.g. '2027-02-07T23:59:00+05:30' (form closes automatically after this)
+  launch: '2027-01-05T10:00:00+05:30',          // Hackathon start, e.g. '2027-02-14T09:30:00+05:30'
+  launchEnd: '2027-01-09T12:30:00+05:30',       // Optional: when building ends (used for the calendar entry)
+  finale: '2027-01-09T10:00:00+05:30',          // Finale / demo day, e.g. '2027-02-16T16:00:00+05:30'
+  registrationCloses: '2027-01-04T23:59:59+05:30', // e.g. '2027-02-07T23:59:00+05:30' (form closes automatically after this)
   timezoneLabel: null,   // Shown after times, e.g. 'IST'
   venue: null,           // e.g. 'Tarento Bengaluru, 4th floor' or 'Online'
-  teamSize: null,        // e.g. 'Solo or teams of up to 4'
+  teamSize: 'Two or three people',        // e.g. 'Solo or teams of up to 4'
 
   prizes: {
-    top: null,           // Used in the headline: "The best agent brings home ___."
-    first: null,
-    second: null,
-    third: null
+    top: '₹25,000',           // Used in the headline: "The best agent brings home ___."
+    first: '₹25,000',
+    second: '₹20,000',
+    third: '₹15,000'
   },
 
   registration: {

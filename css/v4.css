@@ -136,7 +136,7 @@ abbr[title]{text-decoration:none;cursor:help}
 .horizon span{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
 .horizon b{font-weight:400;font-size:clamp(19px,1.6vw,24px)}.horizon .is-now b{color:var(--amber)}
 .horizon small{color:var(--mute);font-size:.75em}
-.horizon b>span{font-size:inherit}
+.horizon b>span{font:inherit;letter-spacing:inherit;text-transform:none;color:inherit}
 .schedule [data-calendar]{margin-top:24px}
 
 /* prizes: a left column beside the payload */
@@ -151,6 +151,15 @@ abbr[title]{text-decoration:none;cursor:help}
 .podium li:hover .pv.is-classified,.podium li.is-peek .pv.is-classified{color:var(--faint)!important}
 .podium li:hover .pv.is-classified::before,.podium li.is-peek .pv.is-classified::before{opacity:0}
 .note{margin-top:20px;font-family:'Open Sans',sans-serif;font-size:15px;color:var(--mute)}
+
+/* seats: the last call, centred over the sunrise; the countdown sits on the horizon */
+.seats{text-align:center}
+.seats .display{max-width:19ch;margin:0 auto;text-shadow:0 2px 50px rgba(3,2,12,.8)}
+.seats-clock{grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;margin-top:clamp(30px,5.5vh,60px)}
+.seats-clock li{gap:12px;padding-top:clamp(18px,3vh,30px)}
+.seats-clock i{display:inline-block;width:.56em;text-align:center;font-style:normal}
+.seats-clock b{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--amber);text-shadow:0 0 12px rgba(3,2,12,.9),0 0 3px rgba(3,2,12,.6)}
+.seats .note{margin-top:clamp(22px,3.6vh,34px);color:var(--soft);text-shadow:0 1px 14px rgba(3,2,12,.8)}
 
 /* join: centred in the light */
 .join{display:flex;flex-direction:column;align-items:center;text-align:center}
@@ -246,6 +255,10 @@ abbr[title]{text-decoration:none;cursor:help}
   .trio li+li{border-left:0}
   .trio .honk{font-size:40px}
   .who>*{margin-left:0}
+  .seats-clock{grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line2)}
+  .seats-clock li{flex-direction:column;justify-content:flex-start;gap:10px;padding:18px 0 0;border-top:0}
+  .seats-clock li+li{border-left:1px solid var(--line)}
+  .seats-clock b{font-size:10px;letter-spacing:.14em}
   .horizon{grid-template-columns:1fr;gap:16px;padding:0 0 0 30px;margin-top:30px}
   .horizon::before{left:5px;right:auto;top:6px;bottom:6px;width:1px;height:auto;background:linear-gradient(180deg,var(--amber),var(--line2) 22%)}
   .horizon li::before{left:-30px;top:3px}
