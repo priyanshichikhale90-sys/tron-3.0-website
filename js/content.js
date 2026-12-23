@@ -16,7 +16,7 @@ window.TRON_CONTENT = {
   registrationCloses: '2027-01-04T23:59:59+05:30', // e.g. '2027-02-07T23:59:00+05:30' (form closes automatically after this)
   timezoneLabel: null,   // Shown after times, e.g. 'IST'
   venue: null,           // e.g. 'Tarento Bengaluru, 4th floor' or 'Online'
-  teamSize: 'Two or three people',        // e.g. 'Solo or teams of up to 4'
+  teamSize: '2 to 3 people + AI',         // e.g. 'Solo or teams of up to 4'
 
   prizes: {
     top: '₹25,000',           // Used in the headline: "The best agent brings home ___."
