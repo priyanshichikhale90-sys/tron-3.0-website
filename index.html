@@ -26,7 +26,7 @@
   .film:not(.ready){overflow:hidden}
   .film:not(.ready) :is(.top,.track,.pill-reg,.skip){visibility:hidden}
 </style>
-<link rel="stylesheet" href="css/v4.css">
+<link rel="stylesheet" href="css/v4.css?v=409c9db4">
 <script>
   (function (d) {
     d.classList.remove('no-js'); d.classList.add('js');
@@ -124,32 +124,7 @@
     </div>
   </section>
 
-  <section class="block schedule" id="schedule" data-c="5.05" aria-labelledby="schedule-title">
-    <p class="kicker">Schedule</p>
-    <h2 class="display" id="schedule-title"><span data-field="planHeadline">Clear your calendar for <em>launch day.</em></span></h2>
-    <p class="tminus" data-countdown hidden><span>Launch in</span> <b data-countdown-value></b></p>
-    <ol class="horizon">
-      <li class="is-now"><span>Registration</span><b>Open now</b></li>
-      <li><span>Registration closes</span><b data-field="closingDate">TBA</b></li>
-      <li><span>Launch</span><b><span data-field="launchDate">TBA</span> <small data-field="launchTime"></small></b></li>
-      <li><span>Finale</span><b data-field="finaleDate">TBA</b></li>
-      <li><span>Where</span><b data-field="venue">TBA</b></li>
-    </ol>
-    <p data-calendar hidden><button type="button" class="text-link" data-ics>Add launch to your calendar</button></p>
-  </section>
-
-  <section class="block prizes" id="prizes" data-c="5.95" aria-labelledby="prizes-title">
-    <p class="kicker">Prizes</p>
-    <h2 class="display" id="prizes-title"><span data-field="rewardHeadline">The best agent brings home <em>the top prize.</em></span></h2>
-    <ol class="podium">
-      <li><span class="honk">1</span><b>Winner</b><span class="pv" data-field="prize1" data-classified>TBA</span></li>
-      <li><span class="honk">2</span><b>Runner-up</b><span class="pv" data-field="prize2" data-classified>TBA</span></li>
-      <li><span class="honk">3</span><b>Third place</b><span class="pv" data-field="prize3" data-classified>TBA</span></li>
-    </ol>
-    <p class="note" data-field="rewardNote">Under wraps until the prizes are announced.</p>
-  </section>
-
-  <section class="block seats" id="seats" data-c="6.6" aria-labelledby="seats-title" data-seats>
+  <section class="block seats" id="seats" data-c="5.05" aria-labelledby="seats-title" data-seats>
     <p class="kicker">Registration</p>
     <h2 class="display" id="seats-title">Registrations are limited to the first <em>15&nbsp;teams</em> only.</h2>
     <div role="timer" aria-live="off" data-seats-clock hidden>
@@ -164,7 +139,32 @@
     <p class="note" data-seats-note>Registration is open from 28 December 2026 until the end of 4 January 2027, India time.</p>
   </section>
 
-  <section class="block join" id="register" data-c="7.25" aria-labelledby="join-title">
+  <section class="block schedule" id="schedule" data-c="5.92" aria-labelledby="schedule-title">
+    <p class="kicker">Schedule</p>
+    <h2 class="display" id="schedule-title"><span data-field="planHeadline">Clear your calendar for <em>launch day.</em></span></h2>
+    <p class="tminus" data-countdown hidden><span>Launch in</span> <b data-countdown-value></b></p>
+    <ol class="horizon">
+      <li class="is-now"><span>Registration</span><b>Open now</b></li>
+      <li><span>Registration closes</span><b data-field="closingDate">TBA</b></li>
+      <li><span>Launch</span><b><span data-field="launchDate">TBA</span> <small data-field="launchTime"></small></b></li>
+      <li><span>Finale</span><b data-field="finaleDate">TBA</b></li>
+      <li><span>Where</span><b data-field="venue">TBA</b></li>
+    </ol>
+    <p data-calendar hidden><button type="button" class="text-link" data-ics>Add launch to your calendar</button></p>
+  </section>
+
+  <section class="block prizes" id="prizes" data-c="6.82" aria-labelledby="prizes-title">
+    <p class="kicker">Prizes</p>
+    <h2 class="display" id="prizes-title"><span data-field="rewardHeadline">The best agent brings home <em>the top prize.</em></span></h2>
+    <ol class="podium">
+      <li><span class="honk">1</span><b>Winner</b><span class="pv" data-field="prize1" data-classified>TBA</span></li>
+      <li><span class="honk">2</span><b>Runner-up</b><span class="pv" data-field="prize2" data-classified>TBA</span></li>
+      <li><span class="honk">3</span><b>Third place</b><span class="pv" data-field="prize3" data-classified>TBA</span></li>
+    </ol>
+    <p class="note" data-field="rewardNote">Under wraps until the prizes are announced.</p>
+  </section>
+
+  <section class="block join" id="register" data-c="8.12" aria-labelledby="join-title">
     <h2 class="join-title" id="join-title">Join the <em>mission</em></h2>
     <p class="join-sub"><span data-field="closingLine">Seats are for certified FDEs. Closing date to be announced.</span></p>
     <button class="btn btn-fill btn-xl join-cta" type="button" data-open="register"><span class="btn-label" data-join-label>Register</span></button>
@@ -217,8 +217,8 @@
   </div>
 </div>
 
-<script src="js/content.js"></script>
-<script src="js/seats.js"></script>
-<script src="js/app.js" onerror="TRON_FALLBACK()"></script>
+<script src="js/content.js?v=409c9db4"></script>
+<script src="js/seats.js?v=409c9db4"></script>
+<script src="js/app.js?v=409c9db4" onerror="TRON_FALLBACK()"></script>
 </body>
 </html>

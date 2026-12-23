@@ -55,7 +55,7 @@ export class Smoke {
           gl_FragColor = vec4(col, a); }` });
     this.mesh = new THREE.Mesh(ig, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.geo = ig;
   }
-  emit(o) { if (this.p.length >= this.max) this.p.shift(); this.p.push(Object.assign({ t: 0, rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 0.4, heat: 0, drag: 0.6, lift: 0.4 }, o)); }
+  emit(o) { if (this.p.length >= this.max) this.p.shift(); this.p.push(Object.assign({ t: 0, r: Math.random(), rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 0.4, heat: 0, drag: 0.6, lift: 0.4 }, o)); }
   update(dt, ground = -1e9) {
     const P = this.aPos.array, S = this.aSz.array, live = []; this.time = (this.time || 0) + dt; const T = this.time;
     for (const p of this.p) {

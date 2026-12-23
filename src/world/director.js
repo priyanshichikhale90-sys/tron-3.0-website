@@ -22,7 +22,7 @@ const bump = (v, a, b, c, d) => ss(rng(v, a, b)) * (1 - ss(rng(v, c, d)));
 /* the timeline, in screens of scroll (shared with the interface) */
 export const T = {
   dolly: 0.55, macro: 0.95, dim: 1.3, ignite: 1.86, release: 2.02, cut: 2.68,
-  mission: 3.3, turn: 3.6, who: 4.15, plan: 5.0, sunrise: 5.25, prizes: 5.9, finale: 6.55, flare: 7.0, end: 7.25
+  mission: 3.3, turn: 3.6, who: 4.15, seats: 5.05, plan: 5.87, sunrise: 6.12, prizes: 6.77, finale: 7.42, flare: 7.87, end: 8.12
 };
 
 const shot = (s, pivot, az, el, dist, look, fov, so = 0, roll = 0) => ({ s, pivot: new THREE.Vector3(...pivot), az, el, dist, look: new THREE.Vector3(...look), fov, so, roll });
@@ -59,18 +59,25 @@ const ACT2 = m => [
   // who can join: alongside over the night side, drifting with it
   shot(4.15, [0, 0, -10], 1.62, 0.12, m ? 130 : 84, [0, m ? -62 : -14, -10], m ? 46 : 38, m ? 0 : -34),
   shot(4.48, [0, 0, -10], 1.45, 0.1, m ? 132 : 88, [0, m ? -62 : -14, -10], m ? 46 : 38, m ? 0 : -34),
-  // a long pull-back that keeps the stage in frame, opening onto the horizon
-  shot(4.8, [0, 0, -6], 0.75, 0.08, m ? 260 : 190, [0, -40, -260], m ? 48 : 40),
-  shot(5.08, [0, 0, 0], 0.0, 0.05, m ? 520 : 360, [0, -120, -900], m ? 50 : 42),
-  shot(5.3, [0, 0, 0], 0.12, 0.045, m ? 540 : 380, [0, -110, -900], m ? 50 : 42),
+  // the last call: we pull ahead and it slips out of frame, clearing the stage for the words; then, from under the
+  // vehicle and looking up into the stars, it surges back in from the lower left and overtakes us in one rising arc,
+  // its fire drawn along beneath the countdown. Being overtaken is what puts us behind it for the pull-back.
+  shot(4.72, [0, 0, -20], 1.5, -0.08, m ? 200 : 118, [0, m ? 46 : 26, m ? -108 : -114], m ? 46 : 38, 0, -0.05),
+  shot(4.86, [0, 0, -26], 1.42, -0.18, m ? 236 : 132, [0, m ? 90 : 48, m ? -100 : -106], m ? 46 : 38, 0, -0.13),
+  shot(5.05, [0, 0, -26], 1.32, -0.2, m ? 240 : 136, [0, m ? 68 : 38, m ? -38 : -42], m ? 46 : 38, 0, -0.15),
+  shot(5.26, [0, 0, -26], 1.16, -0.16, m ? 244 : 142, [0, m ? 50 : 31, -16], m ? 46 : 38, 0, -0.12),
+  // a long pull-back: it keeps going, shrinking away ahead of us as the view opens onto the horizon
+  shot(5.67, [0, 0, -6], 0.6, 0.04, m ? 330 : 240, [m ? -190 : -225, m ? 14 : 16, -260], m ? 48 : 40, 0, -0.04),
+  shot(5.95, [0, 0, 0], 0.0, 0.05, m ? 520 : 360, [0, -120, -900], m ? 50 : 42),
+  shot(6.17, [0, 0, 0], 0.12, 0.045, m ? 540 : 380, [0, -110, -900], m ? 50 : 42),
   // swing in alongside, then round toward the nose as the fairing opens
-  shot(5.62, [0, 0, -40], 1.2, 0.16, m ? 200 : 150, [0, -6, -44], m ? 46 : 38, m ? 0 : 14),
-  shot(5.95, [0, 0, -52], 2.05, 0.3, m ? 52 : 40, [0, 0, -52], 34, m ? 0 : 15),
-  shot(6.2, [0, 0, -52], 2.2, 0.22, m ? 58 : 46, [0, 0, -52], 34, m ? 0 : 15),
+  shot(6.49, [0, 0, -40], 1.2, 0.16, m ? 200 : 150, [0, -6, -44], m ? 46 : 38, m ? 0 : 14),
+  shot(6.82, [0, 0, -52], 2.05, 0.3, m ? 52 : 40, [0, 0, -52], 34, m ? 0 : 15),
+  shot(7.07, [0, 0, -52], 2.2, 0.22, m ? 58 : 46, [0, 0, -52], 34, m ? 0 : 15),
   // a wide pass, then behind the stage as it burns for the sun
-  shot(6.44, [0, 0, -30], 1.3, 0.26, m ? 190 : 150, [0, -10, -40], m ? 48 : 40),
-  shot(6.8, [0, 0, -24], 0.7, 0.14, m ? 130 : 96, [0, -60, -900], m ? 50 : 42),
-  shot(7.25, [0, 0, -24], 0.5, 0.12, m ? 130 : 96, [0, -60, -900], m ? 50 : 42)
+  shot(7.31, [0, 0, -30], 1.3, 0.26, m ? 190 : 150, [0, -10, -40], m ? 48 : 40),
+  shot(7.67, [0, 0, -24], 0.7, 0.14, m ? 130 : 96, [0, -60, -900], m ? 50 : 42),
+  shot(8.12, [0, 0, -24], 0.5, 0.12, m ? 130 : 96, [0, -60, -900], m ? 50 : 42)
 ];
 
 /* ---------- the camera rig ----------
@@ -225,7 +232,9 @@ export class Director {
     } else {
       // gravity turn: the vehicle pitches over until it flies east, along the horizon
       const pitch = ss(rng(s, T.mission + 0.1, T.who - 0.1)) * Math.PI / 2;
-      rk.root.position.set(0, 0, 0); rk.root.rotation.set(-pitch, Math.sin(t * 0.2) * 0.01, Math.sin(t * 0.27) * 0.006);
+      rk.root.position.set(0, 0, 0); // the roll programme: one slow, complete turn about its own axis as it passes over us (it ends exactly as it began)
+      const roll = ss2(rng(s, T.seats - 0.2, T.seats + 0.55)) * Math.PI * 2;
+      rk.root.rotation.set(-pitch, roll + Math.sin(t * 0.2) * 0.01, Math.sin(t * 0.27) * 0.006);
       const esc = rng(s, T.finale + 0.05, T.flare);
       if (esc > 0) { // the burn into the sunrise: away from us, toward the sun
         const k = Math.pow(esc, 3.2); rk.root.position.set(0, -50 * k, -4200 * k);
@@ -239,6 +248,8 @@ export class Director {
     rk.payload.visible = fair > 0.01 || s > T.finale; rk.setPrizeGlow(0.12);
 
     let core = act2 ? (s > T.finale ? lerp(0.7, 1.3, ss(rng(s, T.finale, T.finale + 0.25))) : 0.62) : ign;
+    // overtaking: the engine draws a breath, surges past, and settles
+    if (act2) core += bump(s, T.seats - 0.24, T.seats - 0.04, T.seats + 0.2, T.seats + 0.55) * 0.55 - bump(s, T.seats - 0.42, T.seats - 0.3, T.seats - 0.28, T.seats - 0.18) * 0.22;
     core += vn * 0.3;
     const glowPre = !act2 ? bump(s, T.dim + 0.32, T.ignite - 0.06, T.ignite, T.ignite + 0.05) * 0.18 : 0;   // the engines warm before they light
     const bThr = [0, 1, 2, 3].map(i => act2 ? Math.max(0, 1 - Math.max(0, (s - sepAt[i]) / 0.5) * 5) * 0.9 : bIgn);
@@ -263,11 +274,12 @@ export class Director {
       this.planet.group.visible = act2; this.planet.setInside(altKm < 95);
       const night = act2 ? 1 - ss(rng(s, T.sunrise - 0.15, T.flare)) : 0;
       U.uExposure.value = lerp(1, 1.5, night * ss(rng(s, T.turn, T.who)));
-      const drift = Math.max(0, s - T.cut) * 0.011 + t * 0.00003;               // orbital motion: the surface flows toward us
+      const beat = 0.87 * rng(s, T.who + 0.35, T.plan - 0.2);                   // the last call looks at the stars: hold the ground track so later views keep theirs
+      const drift = Math.max(0, s - T.cut - beat) * 0.011 + t * 0.00003;               // orbital motion: the surface flows toward us
       this.planet.earth.quaternion.copy(this._dq.setFromAxisAngle(this._ax, drift)).multiply(this.planet.baseQ); this.planet.clouds.quaternion.copy(this.planet.earth.quaternion);
       this.sky.mesh.position.copy(fc.position);
       this.sky.mat.uniforms.uTwilight.value = act2 ? 1 - ss(rng(s, T.cut, T.mission + 0.2)) : 1;
-      this.sky.mat.uniforms.uI.value = act2 ? lerp(0.6, 1, ss(rng(s, T.mission, T.who))) * (1 - 0.85 * ss(rng(s, T.flare - 0.3, T.flare + 0.4))) : 0.5;
+      this.sky.mat.uniforms.uI.value = act2 ? lerp(0.6, 1, ss(rng(s, T.mission, T.who))) * (1 - 0.85 * ss(rng(s, T.flare - 0.3, T.flare + 0.4))) * (1 + 1.8 * bump(s, T.seats - 0.45, T.seats - 0.1, T.seats + 0.25, T.seats + 0.6)) : 0.5;   // eyes adjust to the dark: the stars come up for the last call
     }
     this.sun.mesh.position.copy(fc.position).addScaledVector(sun, 2e5); this.sun.mesh.scale.setScalar(act2 ? 9000 : 0.01); this.sun.mesh.lookAt(fc.position);
     this.sun.mat.uniforms.uI.value = act2 ? lerp(1, 2.2, ss(rng(s, T.flare - 0.2, T.flare))) : 0;

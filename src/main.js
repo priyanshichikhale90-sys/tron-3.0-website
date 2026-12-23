@@ -77,7 +77,7 @@ function frame(s) {
   const hr = heroCta.getBoundingClientRect(), jr = join.getBoundingClientRect();
   const show = hr.bottom < 70 && !(jr.top < vh * 0.85 && jr.bottom > 0);
   if (show !== reg) { reg = show; doc.classList.toggle('show-reg', show); }
-  let cur = ''; for (const id of ['mission', 'who', 'schedule', 'prizes']) { const b = blocks.find(x => x.el.id === id); if (s >= b.c - 0.45) cur = id; } if (s > 6.6) cur = '';
+  let cur = ''; for (const id of ['mission', 'who', 'schedule', 'prizes']) { const b = blocks.find(x => x.el.id === id); if (s >= b.c - 0.45) cur = id; } if (s > T.finale + 0.05) cur = '';
   if (cur !== lastNav) { lastNav = cur; navA.forEach(a => a.toggleAttribute('aria-current', a.dataset.go === cur)); }
   // the Honk words breathe with scroll speed (extrusion) when they're on screen
   if (director && director.state) { const v = Math.round(director.state.vn * 20) / 20; if (v !== frame.v) { frame.v = v; doc.style.setProperty('--shln-v', v); $$('.trio .honk').forEach(el => el.style.setProperty('--shln', (50 + v * 50).toFixed(0))); } }

@@ -152,7 +152,7 @@ abbr[title]{text-decoration:none;cursor:help}
 .podium li:hover .pv.is-classified::before,.podium li.is-peek .pv.is-classified::before{opacity:0}
 .note{margin-top:20px;font-family:'Open Sans',sans-serif;font-size:15px;color:var(--mute)}
 
-/* seats: the last call, centred over the sunrise; the countdown sits on the horizon */
+/* seats: the last call, centred under the stars; the vehicle passes beneath the countdown */
 .seats{text-align:center}
 .seats .display{max-width:19ch;margin:0 auto;text-shadow:0 2px 50px rgba(3,2,12,.8)}
 .seats-clock{grid-template-columns:repeat(4,minmax(0,1fr));max-width:860px;margin-top:clamp(30px,5.5vh,60px)}
