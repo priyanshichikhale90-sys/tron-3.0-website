@@ -194,7 +194,7 @@ export class Director {
     } else {
       this.act1.add(g); const c = sampleRig(this.shots1, 0, { pivot: new THREE.Vector3(), pos: new THREE.Vector3(), look: new THREE.Vector3() }), cam = this.camera.clone();
       cam.position.copy(c.pos); cam.fov = c.fov; cam.lookAt(c.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-      const d = 120, w = 2 * d * Math.tan(c.fov * Math.PI / 360) * cam.aspect, k = w * 0.84 / CLOCK_SPAN, at = new THREE.Vector3(0, -0.71, 0.5).unproject(cam).sub(cam.position).normalize();
+      const d = 120, w = 2 * d * Math.tan(c.fov * Math.PI / 360) * cam.aspect, k = w * 0.84 / CLOCK_SPAN, at = new THREE.Vector3(0, -0.725, 0.5).unproject(cam).sub(cam.position).normalize();
       at.multiplyScalar(d / at.dot(cam.getWorldDirection(new THREE.Vector3()))).add(cam.position); g.quaternion.copy(cam.quaternion); g.scale.setScalar(k);
       g.position.copy(at).add(new THREE.Vector3(-CLOCK_SPAN / 2 * k, -3 * k, 0).applyQuaternion(cam.quaternion));
     }

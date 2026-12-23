@@ -45,7 +45,7 @@ export class LaunchClock {
     x.fillStyle = '#FFBC6C'; x.textBaseline = 'middle'; x.shadowColor = 'rgba(10,5,30,.9)'; x.shadowBlur = 10; const X = u => (u + 2) * k, Y = u => h - (u + 3.4) * k;
     x.font = `600 ${size * k}px Lexend, sans-serif`; if ('letterSpacing' in x) x.letterSpacing = (small ? 0.1 : 0.2) * size * k + 'px';
     x.textAlign = 'center'; ['DAYS', 'HOURS', 'MINUTES', 'SECONDS'].forEach((s, i) => x.fillText(s, X(i * (PAIR + GAP) + 5 + 0.15), Y(small ? -2.2 : -2)));
-    x.textAlign = 'left'; x.fillText('LAUNCH IN', X(-0.4), Y(small ? 8.4 : 9.4));
+    x.textAlign = 'left'; x.fillText('LAUNCH IN', X(-0.4), Y(small ? 8.4 : 8.8));
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
     const m = new THREE.Mesh(new THREE.PlaneGeometry(COLS + 4, 14.6), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, depthTest: !small, toneMapped: false, opacity: 0, fog: false }));
     m.position.set(COLS / 2, 14.6 / 2 - 3.4, 0); m.renderOrder = 7; return m;

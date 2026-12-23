@@ -245,8 +245,15 @@ abbr[title]{text-decoration:none;cursor:help}
 .done-text strong{color:#fff;word-break:break-all}
 .done-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;margin-top:24px}
 
+/* desktop: the copy keeps to the sky, so the launch clock has clear air above it */
+@media (min-width:900px){
+  .film .hero{padding-top:calc(var(--top) + 2.4vh)!important}
+  .film .hero-lede{margin-top:3.6vh}
+  .film .hero-act{margin-top:3.2vh}
+  .film .hero-facts{margin-top:3.2vh;padding-top:16px}
+}
 /* short laptop screens: a tighter hero, so the launch clock has clear air above the sign */
-@media (min-width:900px) and (max-height:800px){
+@media (min-width:900px) and (max-height:860px){
   .film .hero{padding-top:calc(var(--top) + 1.5vh)!important}
   .film .hero-lede{margin-top:2.4vh;font-size:min(3.7vw,5.7vh)}
   .film .hero-act{margin-top:2.4vh}.film .hero-act .btn{--h:50px}
