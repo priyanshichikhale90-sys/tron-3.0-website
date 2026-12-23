@@ -41,11 +41,13 @@ const endpoint = C.registration && C.registration.endpoint, external = C.registr
 
 /* ------------------------------------------------ layout: each block is centred on its moment in the film */
 const blocks = $$('.block').map(el => ({ el, c: +el.dataset.c, kids: Array.from(el.children) }));
+let lv = vh;   // the screen without the phone's address bar (the same as vh everywhere else)
 function layout() {
   vh = innerHeight;
   if (!film) return;
-  doc.style.setProperty('--film', (T.end + 1).toFixed(2));
-  blocks.forEach(b => { if (b.el.classList.contains('hero')) return; const h = b.el.offsetHeight; b.el.style.top = ((b.c + 0.5) * vh - h / 2) + 'px'; b.h = h; });
+  lv = Math.max(vh, $('#gl').clientHeight);
+  $('.track').style.height = Math.round(T.end * vh + lv) + 'px';   // the page ends exactly on the last moment: 'Join the mission', centred
+  blocks.forEach(b => { if (b.el.classList.contains('hero')) return; const h = b.el.offsetHeight; b.el.style.top = (b.c * vh + (b.el === join ? lv : vh) / 2 - h / 2) + 'px'; b.h = h; });
   frameCopy();
 }
 /* phones: tell the camera where the copy sits, so the vehicle keeps clear of it */
@@ -53,7 +55,7 @@ function frameCopy() {
   if (!director || !mobQ.matches) return;
   const end = id => { const b = blocks.find(x => x.el.id === id); return (vh + b.h) / 2; }, off = (el, root) => { let y = 0; for (; el && el !== root; el = el.offsetParent) y += el.offsetTop; return y; };
   const facts = $('.hero-facts'), jb = blocks.find(b => b.el.id === 'register'), ms = $('#mission'), mh = $('.display', ms);
-  director.frameCopy({ vh, hero: off(facts, $('.hero')) + facts.offsetHeight, mission: (vh - ms.offsetHeight) / 2 + off(mh, ms) + mh.offsetHeight, seats: end('seats'), prizes: end('prizes'), join: end('register'), cta: (vh - jb.h) / 2 + off(joinCta, jb.el) + joinCta.offsetHeight / 2 });
+  director.frameCopy({ vh, hero: off(facts, $('.hero')) + facts.offsetHeight, mission: (vh - ms.offsetHeight) / 2 + off(mh, ms) + mh.offsetHeight, seats: end('seats'), prizes: end('prizes'), join: (lv + jb.h) / 2, cta: (lv - jb.h) / 2 + off(joinCta, jb.el) + joinCta.offsetHeight / 2 });
 }
 function jump(key, opts = {}) {
   const target = key === 'top' ? 0 : (blocks.find(b => b.el.id === key) || {}).c;
@@ -65,7 +67,7 @@ function jump(key, opts = {}) {
   else { const from = scrollY, t0 = performance.now(); const step = n => { const k = sat((n - t0) / (d * 1000)); scrollTo(0, from + (y - from) * ease(k)); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
   const el = key === 'top' ? null : document.getElementById(key); if (el) setTimeout(() => { el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); }, d * 1000);
 }
-document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); closeDrawers(false); jump(a.dataset.go); history.replaceState && history.replaceState(null, '', a.dataset.go === 'top' ? location.pathname : '#' + a.dataset.go); });
+document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a) return; e.preventDefault(); closeDrawers(false); jump(a.dataset.go); });
 
 /* ------------------------------------------------ the frame: copy emerges from, and dissolves into, the environment */
 const navA = $$('.nav a'), heroCta = $('.hero-cta'), join = $('.join'), joinCta = $('.join-cta');
@@ -98,7 +100,7 @@ async function bootFilm() {
   const q = new URLSearchParams(location.search).get('q') || (touch || mobQ.matches ? 'low' : devicePixelRatio > 2 ? 'mid' : 'high');
   await new Promise(res => { const sc = document.createElement('script'); sc.src = 'js/tex-' + (q === 'low' ? 'lo' : 'hi') + '.js'; sc.onload = res; sc.onerror = res; document.head.append(sc); });
   await Promise.race([Promise.all([document.fonts.load('600 40px Lexend'), loadLogos()]), new Promise(r => setTimeout(r, 2500))]);
-  director = new Director($('#gl'), { quality: q, tex: window.TRON_TEX, launch: launch ? +launch : 0, onReady: () => doc.classList.add('ready') });
+  director = new Director($('#gl'), { quality: q, tex: window.TRON_TEX, launch: launch ? +launch : 0, onReady: () => { if (!doc.classList.contains('ready')) scrollTo(0, 0); doc.classList.add('ready'); } });
   frameCopy();
   setTimeout(() => doc.classList.add('ready'), 7000);
   if (!touch) lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, autoRaf: false });
@@ -113,7 +115,6 @@ async function bootFilm() {
   addEventListener('pointermove', e => director.setPointer(e.clientX / innerWidth * 2 - 1, e.clientY / innerHeight * 2 - 1), { passive: true });
   let rw = innerWidth, rt = 0;
   addEventListener('resize', () => { if (touch && innerWidth === rw) return; rw = innerWidth; clearTimeout(rt); rt = setTimeout(() => { layout(); director.resize(); }, 120); });
-  const id = location.hash.slice(1); if (id && blocks.some(b => b.el.id === id)) requestAnimationFrame(() => { const y = blocks.find(b => b.el.id === id).c * vh; if (lenis) lenis.scrollTo(y, { immediate: true }); else scrollTo(0, y); });
 }
 
 /* ------------------------------------------------ drawers */

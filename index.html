@@ -26,10 +26,13 @@
   .film:not(.ready){overflow:hidden}
   .film:not(.ready) :is(.top,.track,.pill-reg,.skip){visibility:hidden}
 </style>
-<link rel="stylesheet" href="css/v4.css?v=ba116bd6">
+<link rel="stylesheet" href="css/v4.css?v=a3f09dc7">
 <script>
   (function (d) {
     d.classList.remove('no-js'); d.classList.add('js');
+    // Every visit starts at the launch pad: don't restore the last scroll position or open at a #section
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches || /[?&]calm\b/.test(location.search);
     var c = document.createElement('canvas'), gl = null; try { gl = c.getContext('webgl2') || c.getContext('webgl'); } catch (e) {}
     d.classList.add(calm || !gl ? 'calm' : 'film');
@@ -220,8 +223,8 @@
   </div>
 </div>
 
-<script src="js/content.js?v=ba116bd6"></script>
-<script src="js/seats.js?v=ba116bd6"></script>
-<script src="js/app.js?v=ba116bd6" onerror="TRON_FALLBACK()"></script>
+<script src="js/content.js?v=a3f09dc7"></script>
+<script src="js/seats.js?v=a3f09dc7"></script>
+<script src="js/app.js?v=a3f09dc7" onerror="TRON_FALLBACK()"></script>
 </body>
 </html>
