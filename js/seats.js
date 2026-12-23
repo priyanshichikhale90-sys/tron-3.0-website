@@ -7,7 +7,8 @@
   var lastSpoken = '';
   function set(u, n) {
     var v = String(n).padStart(2, '0'); if (v === u.v) return; u.v = v;
-    // one fixed-width cell per digit, so the row never shifts as it ticks
+    // the seconds tick in fixed-width cells so they never shift; the slower units are set naturally
+    if (u.el.dataset.unit !== 's') { u.el.textContent = v; return; }
     u.el.innerHTML = v.split('').map(function (c) { return '<i>' + c + '</i>'; }).join('');
   }
   function tick() {

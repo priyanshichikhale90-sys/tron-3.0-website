@@ -26,7 +26,7 @@
   .film:not(.ready){overflow:hidden}
   .film:not(.ready) :is(.top,.track,.pill-reg,.skip){visibility:hidden}
 </style>
-<link rel="stylesheet" href="css/v4.css?v=409c9db4">
+<link rel="stylesheet" href="css/v4.css?v=af74ac02">
 <script>
   (function (d) {
     d.classList.remove('no-js'); d.classList.add('js');
@@ -83,6 +83,7 @@
       <button class="btn btn-fill btn-lg hero-cta" type="button" data-open="register" data-magnetic><span class="btn-label">Register</span><span class="btn-arrow" aria-hidden="true">→</span></button>
       <a class="text-link" href="#mission" data-go="mission">Read the brief</a>
     </div>
+    <p class="hero-clock" data-hero-clock hidden><span>Launch in</span> <b data-hero-clock-value></b></p>
     <dl class="hero-facts">
       <div><dt>By</dt><dd><img src="assets/logo/tarento.svg" width="207" height="48" alt="Tarento"></dd></div>
       <div><dt>Who</dt><dd>Certified FDEs</dd></div>
@@ -128,6 +129,7 @@
     <p class="kicker">Registration</p>
     <h2 class="display" id="seats-title">Registrations are limited to the first <em>15&nbsp;teams</em> only.</h2>
     <div role="timer" aria-live="off" data-seats-clock hidden>
+      <p class="seats-label">Registration closes in</p>
       <span class="sr" data-seats-spoken></span>
       <ul class="trio seats-clock" aria-hidden="true">
         <li><b>Days</b><span class="honk" data-unit="d"></span></li>
@@ -136,7 +138,7 @@
         <li><b>Seconds</b><span class="honk" data-unit="s"></span></li>
       </ul>
     </div>
-    <p class="note" data-seats-note>Registration is open from 28 December 2026 until the end of 4 January 2027, India time.</p>
+    <p class="note" data-seats-note>Open from 28 December until the end of 4 January, India time.</p>
   </section>
 
   <section class="block schedule" id="schedule" data-c="5.92" aria-labelledby="schedule-title">
@@ -144,7 +146,7 @@
     <h2 class="display" id="schedule-title"><span data-field="planHeadline">Clear your calendar for <em>launch day.</em></span></h2>
     <p class="tminus" data-countdown hidden><span>Launch in</span> <b data-countdown-value></b></p>
     <ol class="horizon">
-      <li class="is-now"><span>Registration</span><b>Open now</b></li>
+      <li class="is-now"><span>Registration</span><b data-field="regState">Open now</b></li>
       <li><span>Registration closes</span><b data-field="closingDate">TBA</b></li>
       <li><span>Launch</span><b><span data-field="launchDate">TBA</span> <small data-field="launchTime"></small></b></li>
       <li><span>Finale</span><b data-field="finaleDate">TBA</b></li>
@@ -191,7 +193,7 @@
     <form class="form" data-form novalidate>
       <div class="field"><label for="f-name">Full name</label><input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="e-name" placeholder="Ada Lovelace"><p class="field-err" id="e-name"></p></div>
       <div class="field"><label for="f-email">Work email</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="e-email" placeholder="you@company.com"><p class="field-err" id="e-email"></p></div>
-      <div class="field"><label for="f-team">Team name <span class="opt">optional</span></label><input id="f-team" name="team" type="text" autocomplete="off" aria-describedby="h-team" placeholder="Leave blank if you're flying solo"><p class="field-hint" id="h-team">Team size: <span data-field="teamSize">TBA</span></p></div>
+      <div class="field"><label for="f-team">Team name <span class="opt">optional</span></label><input id="f-team" name="team" type="text" autocomplete="off" aria-describedby="h-team" placeholder="What your team is called"><p class="field-hint" id="h-team">Team size: <span data-field="teamSize">TBA</span></p></div>
       <div class="field field-check"><input id="f-fde" name="fde" type="checkbox" required aria-describedby="e-fde"><label for="f-fde"><span class="box" aria-hidden="true"></span>I'm a certified Forward Deployed Engineer</label><p class="field-err" id="e-fde"></p></div>
       <button class="btn btn-fill btn-lg submit" type="submit" data-submit><span class="btn-label" data-submit-label>Register for TRON 3.0</span><span class="spinner" aria-hidden="true"></span></button>
       <p class="form-status" role="status" aria-live="polite" data-status></p>
@@ -217,8 +219,8 @@
   </div>
 </div>
 
-<script src="js/content.js?v=409c9db4"></script>
-<script src="js/seats.js?v=409c9db4"></script>
-<script src="js/app.js?v=409c9db4" onerror="TRON_FALLBACK()"></script>
+<script src="js/content.js?v=af74ac02"></script>
+<script src="js/seats.js?v=af74ac02"></script>
+<script src="js/app.js?v=af74ac02" onerror="TRON_FALLBACK()"></script>
 </body>
 </html>

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { Rocket } from './rocket.js';
 import { HonkWord } from './type3d.js';
+import { LaunchClock, CLOCK_SPAN } from './clock.js';
 import { makeEnvMaps, makePad, GROUND_Y } from './environment.js';
 import { makePlume, Smoke, makeCloudLayer, makeVaporCone } from './fx.js';
 import { makePost } from './post.js';
@@ -57,22 +58,22 @@ const ACT2 = m => [
   // the gravity turn, close and above
   shot(3.8, [0, 0, -10], 2.2, 0.25, m ? 120 : 92, [0, 0, -14], m ? 46 : 38),
   // who can join: alongside over the night side, drifting with it
-  shot(4.15, [0, 0, -10], 1.62, 0.12, m ? 130 : 84, [0, m ? -62 : -14, -10], m ? 46 : 38, m ? 0 : -34),
-  shot(4.48, [0, 0, -10], 1.45, 0.1, m ? 132 : 88, [0, m ? -62 : -14, -10], m ? 46 : 38, m ? 0 : -34),
+  shot(4.15, [0, 0, -10], 1.62, 0.12, m ? 130 : 94, [0, m ? -62 : -14, -10], m ? 46 : 38, m ? 0 : -52),
+  shot(4.48, [0, 0, -10], 1.45, 0.1, m ? 132 : 98, [0, m ? -62 : -14, -10], m ? 46 : 38, m ? 0 : -52),
   // the last call: we pull ahead and it slips out of frame, clearing the stage for the words; then, from under the
   // vehicle and looking up into the stars, it surges back in from the lower left and overtakes us in one rising arc,
   // its fire drawn along beneath the countdown. Being overtaken is what puts us behind it for the pull-back.
   shot(4.72, [0, 0, -20], 1.5, -0.08, m ? 200 : 118, [0, m ? 46 : 26, m ? -108 : -114], m ? 46 : 38, 0, -0.05),
-  shot(4.86, [0, 0, -26], 1.42, -0.18, m ? 236 : 132, [0, m ? 90 : 48, m ? -100 : -106], m ? 46 : 38, 0, -0.13),
-  shot(5.05, [0, 0, -26], 1.32, -0.2, m ? 240 : 136, [0, m ? 68 : 38, m ? -38 : -42], m ? 46 : 38, 0, -0.15),
-  shot(5.26, [0, 0, -26], 1.16, -0.16, m ? 244 : 142, [0, m ? 50 : 31, -16], m ? 46 : 38, 0, -0.12),
+  shot(4.86, [0, 0, -26], 1.42, -0.18, m ? 236 : 132, [0, m ? 90 : 48, m ? -100 : -98], m ? 46 : 38, 0, -0.13),
+  shot(5.05, [0, 0, -26], 1.32, -0.2, m ? 240 : 136, [0, m ? 76 : 38, m ? -36 : -29], m ? 46 : 38, 0, -0.15),
+  shot(5.26, [0, 0, -26], 1.16, -0.16, m ? 244 : 142, [0, m ? 50 : 31, m ? -16 : -10], m ? 46 : 38, 0, -0.12),
   // a long pull-back: it keeps going, shrinking away ahead of us as the view opens onto the horizon
   shot(5.67, [0, 0, -6], 0.6, 0.04, m ? 330 : 240, [m ? -190 : -225, m ? 14 : 16, -260], m ? 48 : 40, 0, -0.04),
-  shot(5.95, [0, 0, 0], 0.0, 0.05, m ? 520 : 360, [0, -120, -900], m ? 50 : 42),
-  shot(6.17, [0, 0, 0], 0.12, 0.045, m ? 540 : 380, [0, -110, -900], m ? 50 : 42),
+  shot(5.95, [0, 0, -14], 0.42, 0.05, m ? 350 : 235, [m ? -500 : -760, -120, -900], m ? 50 : 42),
+  shot(6.17, [0, 0, -18], 0.55, 0.055, m ? 340 : 235, [m ? -560 : -820, -110, -900], m ? 50 : 42),
   // swing in alongside, then round toward the nose as the fairing opens
   shot(6.49, [0, 0, -40], 1.2, 0.16, m ? 200 : 150, [0, -6, -44], m ? 46 : 38, m ? 0 : 14),
-  shot(6.82, [0, 0, -52], 2.05, 0.3, m ? 52 : 40, [0, 0, -52], 34, m ? 0 : 15),
+  shot(6.82, [0, 0, -52], 2.05, 0.3, m ? 52 : 41, [0, 0, -52], 34, m ? 0 : 17.5),
   shot(7.07, [0, 0, -52], 2.2, 0.22, m ? 58 : 46, [0, 0, -52], 34, m ? 0 : 15),
   // a wide pass, then behind the stage as it burns for the sun
   shot(7.31, [0, 0, -30], 1.3, 0.26, m ? 190 : 150, [0, -10, -40], m ? 48 : 40),
@@ -122,7 +123,7 @@ function sampleRig(rig, s, out) {
 const _pa = new THREE.Vector3();
 
 export class Director {
-  constructor(canvas, { quality = 'high', tex, onReady } = {}) {
+  constructor(canvas, { quality = 'high', tex, launch, onReady } = {}) {
     this.q = quality; this.mob = innerWidth < 900;
     const R = this.renderer = new THREE.WebGLRenderer({ canvas, antialias: quality !== 'low', powerPreference: 'high-performance', stencil: false });
     R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 0.95; R.outputColorSpace = THREE.SRGBColorSpace;
@@ -146,6 +147,7 @@ export class Director {
     this.pad = makePad({ reflect: quality === 'high' ? 1024 : quality === 'mid' ? 512 : 0 }); this.act1.add(this.pad.group);
     this.word = new HonkWord('HACKATHON', { size: this.mob ? 6.2 : 7.2, depth: 0.5, layers: quality === 'low' ? 10 : 20, glow: 0.22 });
     this.word.group.position.set(this.mob ? 0 : -9, GROUND_Y + 0.05, 24); this.word.group.rotation.y = this.mob ? 0.04 : 0.2; this.act1.add(this.word.group);
+    if (launch > Date.now()) { this.clock = new LaunchClock(launch, this.mob); this.act1.add(this.clock.group); this.word.ready.then(() => this.placeClock()); }
 
     this.act2 = new THREE.Group(); this.act2.visible = false; this.scene.add(this.act2);
     this.clouds = [0, 1, 2, 3].map(i => { const c = makeCloudLayer(4200, i * 13.7, i % 2 ? '#f2c7b0' : '#d9b6c8'); this.act2.add(c); return c; });
@@ -181,6 +183,21 @@ export class Director {
     this.camera.aspect = this.farCam.aspect = w / h; this.camera.updateProjectionMatrix(); this.farCam.updateProjectionMatrix();
     this.post.setSize(w, h, pr);
     if (mob !== this.mob) { this.mob = mob; this.shots1 = buildRig(ACT1(mob)); this.shots2 = buildRig(ACT2(mob)); }
+    this.placeClock();
+  }
+  /* desktop: standing on the sign, flush with its first letter. Mobile: hovering low in front, as wide as the screen allows */
+  placeClock() {
+    if (!this.clock || !this.word.face) return; const g = this.clock.group;
+    if (!this.mob) {
+      this.word.face.geometry.computeBoundingBox(); const b = this.word.face.geometry.boundingBox, k = (b.max.x - b.min.x) / (CLOCK_SPAN + 1) * 0.89;   // it stops short of the white hull
+      this.word.group.add(g); g.position.set(b.min.x + k / 2, b.max.y + k * 4.1, 0); g.scale.setScalar(k);
+    } else {
+      this.act1.add(g); const c = sampleRig(this.shots1, 0, { pivot: new THREE.Vector3(), pos: new THREE.Vector3(), look: new THREE.Vector3() }), cam = this.camera.clone();
+      cam.position.copy(c.pos); cam.fov = c.fov; cam.lookAt(c.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      const d = 120, w = 2 * d * Math.tan(c.fov * Math.PI / 360) * cam.aspect, k = w * 0.84 / CLOCK_SPAN, at = new THREE.Vector3(0, -0.71, 0.5).unproject(cam).sub(cam.position).normalize();
+      at.multiplyScalar(d / at.dot(cam.getWorldDirection(new THREE.Vector3()))).add(cam.position); g.quaternion.copy(cam.quaternion); g.scale.setScalar(k);
+      g.position.copy(at).add(new THREE.Vector3(-CLOCK_SPAN / 2 * k, -3 * k, 0).applyQuaternion(cam.quaternion));
+    }
   }
   degrade() {
     if (this.pad.mirror) { this.pad.mirror.visible = false; this.pad.mirror = null; }
@@ -296,6 +313,7 @@ export class Director {
       if (this.pad.mirror) this.pad.mirror.material.uniforms.uI.value = 0.5 + clamp(core, 0, 1) * 0.6;
       this.pad.arms.forEach((a, i) => { a.rotation.y = ss(rng(s, T.dim + 0.1 + i * 0.12, T.dim + 0.45 + i * 0.12)) * -1.25; });
       this.word.heat = clamp(core, 0, 1);
+      if (this.clock) { cam.updateMatrixWorld(); this.clock.update(dt, rng(s, 0.06, 0.46), cam, mob ? null : this.mx, this.my, this.renderer.domElement.height); }
       this.emitPad(dt, s, core, ign);
     } else {
       this.scene.environment = this.env.space; this.scene.fog.density = lerp(0.0008, 0, rng(s, T.cut, T.mission));

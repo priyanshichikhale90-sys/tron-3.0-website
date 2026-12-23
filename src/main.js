@@ -18,15 +18,17 @@ const sNow = () => (lenis ? lenis.animatedScroll : scrollY) / vh;
 /* ------------------------------------------------ content (facts stay TBA until confirmed) */
 const TBA = '<abbr title="To be announced">TBA</abbr>';
 const dt = iso => { const t = iso ? new Date(iso) : null; return t && !isNaN(t) ? t : null; };
-const launch = dt(C.launch), finale = dt(C.finale), closes = dt(C.registrationCloses), launchEnd = dt(C.launchEnd);
-const tz = C.timezoneLabel ? ' ' + C.timezoneLabel : '';
+const launch = dt(C.launch), finale = dt(C.finale), closes = dt(C.registrationCloses), opens = dt(C.registrationOpens), launchEnd = dt(C.launchEnd);
+// dates show in the visitor's own time, so the time always carries its zone (IST in India)
+const tzName = t => { if (C.timezoneLabel) return ' ' + C.timezoneLabel; const p = new Intl.DateTimeFormat('en-IN', { timeZoneName: 'short' }).formatToParts(t).find(x => x.type === 'timeZoneName'); return p ? ' ' + p.value : ''; };
 const fDay = t => t.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 const fShort = t => t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-const fTime = t => t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + tz;
+const fTime = t => t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + tzName(t);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const P = C.prizes || {};
 const F = { launchShort: launch ? fShort(launch) + ' ' + launch.getFullYear() : null, launchDate: launch ? fDay(launch) : null, launchTime: launch ? fTime(launch) : '', finaleDate: finale ? fDay(finale) : null, closingDate: closes ? fDay(closes) : null, venue: C.venue, teamSize: C.teamSize, prize1: P.first, prize2: P.second, prize3: P.third };
-const H = { planHeadline: launch ? 'Clear your calendar for <em>' + esc(fShort(launch)) + '.</em>' : null, rewardHeadline: P.top ? 'The best agent brings home <em>' + esc(P.top) + '.</em>' : null, closingLine: closes ? 'Seats are for certified FDEs. Registration closes on <strong>' + esc(fDay(closes)) + '</strong>.' : null, rewardNote: (P.first || P.second || P.third) ? '' : null };
+const H = { planHeadline: launch ? 'Clear your calendar for <em>' + esc(fShort(launch)) + '.</em>' : null, rewardHeadline: P.top ? 'The best agent brings home <em>' + esc(P.top) + '.</em>' : null, closingLine: closes ? 'Seats are for certified FDEs. Registration closes on <strong>' + esc(fDay(closes)) + '</strong>.' : null, rewardNote: (P.first || P.second || P.third) ? esc(P.note || '') : null,
+  regState: opens && Date.now() < +opens ? 'Opens ' + esc(fShort(opens)) : closes && Date.now() > +closes ? 'Closed' : null };
 $$('[data-field]').forEach(el => {
   const k = el.dataset.field;
   if (k in H) { if (H[k] !== null) { el.innerHTML = H[k]; if (H[k] === '') el.hidden = true; } return; }
@@ -77,7 +79,7 @@ function frame(s) {
   const hr = heroCta.getBoundingClientRect(), jr = join.getBoundingClientRect();
   const show = hr.bottom < 70 && !(jr.top < vh * 0.85 && jr.bottom > 0);
   if (show !== reg) { reg = show; doc.classList.toggle('show-reg', show); }
-  let cur = ''; for (const id of ['mission', 'who', 'schedule', 'prizes']) { const b = blocks.find(x => x.el.id === id); if (s >= b.c - 0.45) cur = id; } if (s > T.finale + 0.05) cur = '';
+  let cur = ''; for (const id of ['mission', 'who', 'schedule', 'prizes']) { const b = blocks.find(x => x.el.id === id); if (s >= b.c - 0.45) cur = id; } if (s > T.finale + 0.05 || Math.abs(s - T.seats) < 0.42) cur = '';
   if (cur !== lastNav) { lastNav = cur; navA.forEach(a => a.toggleAttribute('aria-current', a.dataset.go === cur)); }
   // the Honk words breathe with scroll speed (extrusion) when they're on screen
   if (director && director.state) { const v = Math.round(director.state.vn * 20) / 20; if (v !== frame.v) { frame.v = v; doc.style.setProperty('--shln-v', v); $$('.trio .honk').forEach(el => el.style.setProperty('--shln', (50 + v * 50).toFixed(0))); } }
@@ -87,7 +89,7 @@ async function bootFilm() {
   const q = new URLSearchParams(location.search).get('q') || (touch || mobQ.matches ? 'low' : devicePixelRatio > 2 ? 'mid' : 'high');
   await new Promise(res => { const sc = document.createElement('script'); sc.src = 'js/tex-' + (q === 'low' ? 'lo' : 'hi') + '.js'; sc.onload = res; sc.onerror = res; document.head.append(sc); });
   await Promise.race([Promise.all([document.fonts.load('600 40px Lexend'), loadLogos()]), new Promise(r => setTimeout(r, 2500))]);
-  director = new Director($('#gl'), { quality: q, tex: window.TRON_TEX, onReady: () => doc.classList.add('ready') });
+  director = new Director($('#gl'), { quality: q, tex: window.TRON_TEX, launch: launch ? +launch : 0, onReady: () => doc.classList.add('ready') });
   setTimeout(() => doc.classList.add('ready'), 7000);
   if (!touch) lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, autoRaf: false });
   let last = performance.now(), frames = 0, slow = 0;
@@ -137,6 +139,10 @@ $$('[data-answer]').forEach(b => b.addEventListener('click', () => {
 $$('.podium li').forEach(li => { const v = $('.pv', li); if (!v || !v.classList.contains('is-classified')) return; v.tabIndex = 0; v.setAttribute('role', 'button'); v.setAttribute('aria-label', $('b', li).textContent + ' prize: to be announced'); const t = () => li.classList.toggle('is-peek'); v.addEventListener('click', t); v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); });
 const cdWrap = $('[data-countdown]'), cdv = $('[data-countdown-value]');
 function countdown() { if (!launch) return; cdWrap.hidden = false; const ms = launch - Date.now(); if (ms > 0) { const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), p = n => String(n).padStart(2, '0'); cdv.innerHTML = `${d}<span class="u">days</span>${p(h)}<span class="u">h</span>${p(m)}<span class="u">m</span>`; } else cdv.textContent = finale && Date.now() < finale ? 'Live now' : 'Complete'; }
+/* the hero's clock is flown in the 3D scene; this is the same clock for screen readers and the still document */
+const hc = $('[data-hero-clock]'), hcv = $('[data-hero-clock-value]');
+function heroClock() { const m = Math.ceil((launch - Date.now()) / 60000); hc.hidden = m <= 0; if (m > 0) { const n = (v, u) => v + ' ' + u + (v === 1 ? '' : 's'), t = [n(Math.floor(m / 1440), 'day'), n(Math.floor(m % 1440 / 60), 'hour'), n(m % 60, 'minute')].join(', '); if (hcv.textContent !== t) hcv.textContent = t; } }
+if (launch) { heroClock(); setInterval(heroClock, 5000); }
 if (launch) { countdown(); setInterval(countdown, 30000); $$('[data-calendar]').forEach(e => e.hidden = false); }
 $$('[data-ics]').forEach(b => b.addEventListener('click', () => {
   if (!launch) return; const end = launchEnd || new Date(+launch + 8 * 3600e3), f = t => t.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -184,5 +190,7 @@ try { const sv = JSON.parse(localStorage.getItem('tron3-registered') || 'null');
 if (!touch) $$('[data-magnetic]').forEach(b => { const qx = gsap.quickTo(b, 'x', { duration: 0.6, ease: 'power3.out' }), qy = gsap.quickTo(b, 'y', { duration: 0.6, ease: 'power3.out' }); b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); qx((e.clientX - r.left - r.width / 2) * 0.2); qy((e.clientY - r.top - r.height / 2) * 0.28); }); b.addEventListener('pointerleave', () => { qx(0); qy(0); }); });
 
 layout();
+// text changes height when the real fonts arrive: measure again, or every section sits off its mark
+document.fonts.ready.then(layout); document.fonts.addEventListener('loadingdone', layout);
 if (film) bootFilm();   // calm / no-WebGL: a plain document, nothing to choreograph
 window.TRON = { get director() { return director; }, get lenis() { return lenis; }, jump };
