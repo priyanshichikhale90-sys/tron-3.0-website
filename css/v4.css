@@ -150,7 +150,7 @@ abbr[title]{text-decoration:none;cursor:help}
 .prizes .display{max-width:8em;text-wrap:wrap}
 .prizes .kicker,.prizes .display,.podium li,.prizes .note{text-shadow:0 0 28px rgba(3,2,12,.85),0 1px 6px rgba(3,2,12,.55)}
 .podium .honk{text-shadow:none}
-.prizes .note{color:var(--soft)}
+.prizes .note{color:#fff;font-weight:400}
 .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:34px}
 .podium li{display:flex;flex-direction:column;gap:8px;padding-top:14px;border-top:1px solid var(--line2)}
 .podium .honk{font-size:clamp(46px,4.4vw,72px);--shln:40}
