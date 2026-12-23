@@ -267,7 +267,7 @@ export class Director {
     let core = act2 ? (s > T.finale ? lerp(0.7, 1.3, ss(rng(s, T.finale, T.finale + 0.25))) : 0.62) : ign;
     // overtaking: the engine draws a breath, surges past, and settles
     if (act2) core += bump(s, T.seats - 0.24, T.seats - 0.04, T.seats + 0.2, T.seats + 0.55) * 0.55 - bump(s, T.seats - 0.42, T.seats - 0.3, T.seats - 0.28, T.seats - 0.18) * 0.22;
-    core += vn * 0.3;
+    core += vn * 0.3 * (act2 ? 1 : ign);          // scroll speed feeds a lit engine only: nothing fires on the pad before ignition
     const glowPre = !act2 ? bump(s, T.dim + 0.32, T.ignite - 0.06, T.ignite, T.ignite + 0.05) * 0.18 : 0;   // the engines warm before they light
     const bThr = [0, 1, 2, 3].map(i => act2 ? Math.max(0, 1 - Math.max(0, (s - sepAt[i]) / 0.5) * 5) * 0.9 : bIgn);
     rk.setThrust(Math.max(core, glowPre), bThr, t);
@@ -309,7 +309,8 @@ export class Director {
       this.pad.flares.forEach((f, i) => { f.material.opacity = 0.85 * dimK[i]; });
       this.pad.beams.forEach((b, i) => { b.m.material.uniforms.uO.value = i < 2 ? dimK[i] : Math.max(0.25, dimK[3]) * (1 - ign * 0.6); if (i >= 2) b.m.rotation.z = Math.sin(t * 0.18 + i * 2) * 0.22; });
       this.key.intensity = 3.2 * (0.25 + 0.75 * (dimK[0] + dimK[1]) / 2) * (1 - ign * 0.4); this.key.position.set(-70, 46, 52); this.key.color.set('#ffe0bd');
-      this.hemi.intensity = 0.32; this.rim.intensity = 1.4;
+      this.hemi.intensity = 0.32; this.hemi.color.set('#5a46b8'); this.hemi.groundColor.set('#07050d');
+      this.rim.intensity = 1.4; this.rim.position.set(50, 30, -60);   // back from orbit: its low angle there would glare off the wet pad
       if (this.pad.mirror) this.pad.mirror.material.uniforms.uI.value = 0.5 + clamp(core, 0, 1) * 0.6;
       this.pad.arms.forEach((a, i) => { a.rotation.y = ss(rng(s, T.dim + 0.1 + i * 0.12, T.dim + 0.45 + i * 0.12)) * -1.25; });
       this.word.heat = clamp(core, 0, 1);
@@ -346,7 +347,7 @@ export class Director {
     this.renderer.toneMappingExposure = act2 ? lerp(1.05, 0.82, ss(rng(s, T.sunrise, T.flare))) : 0.95;
     if (this.post.bloom) this.post.bloom.strength = 0.55 + clamp(core, 0, 1.3) * 0.15;
 
-    this.smoke.update(dt, act2 ? -1e9 : GROUND_Y);
+    this.smoke.update(dt, act2 ? -1e9 : GROUND_Y, !act2 && s < T.ignite - 0.2 ? 7 : 1);   // scrolled back before launch: the exhaust clears quickly
     this.post.composer.render(dt);
     this.state = { s, act2, vn };
   }
@@ -366,13 +367,13 @@ export class Director {
     if (s > T.ignite - 0.12 && s < T.release + 0.25) { // the deluge: water turning to steam around the mount
       this.acc.steam += dt * (8 + 50 * ign) * q;
       while (this.acc.steam > 1) { this.acc.steam--; const a = Math.random() * Math.PI * 2, r = 6 + Math.random() * 4;
-        sm.emit({ x: Math.cos(a) * r, y: GROUND_Y + 1.5, z: Math.sin(a) * r, vx: Math.cos(a) * (4 + 14 * ign), vy: 3 + Math.random() * 6 * (0.3 + ign), vz: Math.sin(a) * (4 + 14 * ign), size: 4 + Math.random() * 3, grow: 5 + 10 * ign, alpha: 0.35 + 0.25 * ign, life: 3 + Math.random() * 3, drag: 0.55, lift: 1.2, heat: 0.4 * ign }); }
+        sm.emit({ x: Math.cos(a) * r, y: GROUND_Y + 1.5, z: Math.sin(a) * r, vx: Math.cos(a) * (4 + 14 * ign), vy: 3 + Math.random() * 6 * (0.3 + ign), vz: Math.sin(a) * (4 + 14 * ign), size: 4 + Math.random() * 3, grow: 5 + 10 * ign, alpha: 0.35 + 0.25 * ign, life: 3 + Math.random() * 3, drag: 0.55, lift: 1.2, heat: 0.4 * ign, exhaust: true }); }
     }
     const blast = core * (1 - rng(s, T.release + 0.45, T.cut));
     if (blast > 0.05) {                 // exhaust deflected along the ground, billowing both ways out of the trench
       this.acc.smoke += dt * 80 * blast * q;
       while (this.acc.smoke > 1) { this.acc.smoke--; const side = Math.random() < 0.5 ? -1 : 1, sp = 20 + Math.random() * 36 * blast, a = (Math.random() - 0.5) * 1.2;
-        sm.emit({ x: Math.sin(a) * 3 + side * 4, y: GROUND_Y + 1 + Math.random() * 2, z: -2 + Math.cos(a) * 2, vx: side * sp * Math.cos(a * 0.4), vy: 2 + Math.random() * 7, vz: (Math.random() - 0.35) * sp * 0.8, size: 7 + Math.random() * 7, grow: 10 + Math.random() * 9, alpha: 0.55, life: 6 + Math.random() * 4, drag: 0.55, lift: 1.6, heat: 0.9 }); }
+        sm.emit({ x: Math.sin(a) * 3 + side * 4, y: GROUND_Y + 1 + Math.random() * 2, z: -2 + Math.cos(a) * 2, vx: side * sp * Math.cos(a * 0.4), vy: 2 + Math.random() * 7, vz: (Math.random() - 0.35) * sp * 0.8, size: 7 + Math.random() * 7, grow: 10 + Math.random() * 9, alpha: 0.55, life: 6 + Math.random() * 4, drag: 0.55, lift: 1.6, heat: 0.9, exhaust: true }); }
     }
   }
   puff(which) {

@@ -56,10 +56,10 @@ export class Smoke {
     this.mesh = new THREE.Mesh(ig, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.geo = ig;
   }
   emit(o) { if (this.p.length >= this.max) this.p.shift(); this.p.push(Object.assign({ t: 0, r: Math.random(), rot: Math.random() * 6.28, spin: (Math.random() - 0.5) * 0.4, heat: 0, drag: 0.6, lift: 0.4 }, o)); }
-  update(dt, ground = -1e9) {
+  update(dt, ground = -1e9, clear = 1) {
     const P = this.aPos.array, S = this.aSz.array, live = []; this.time = (this.time || 0) + dt; const T = this.time;
     for (const p of this.p) {
-      p.t += dt; if (p.t > p.life) continue; live.push(p);
+      p.t += p.exhaust ? dt * clear : dt; if (p.t > p.life) continue; live.push(p);
       // turbulence: a cheap divergence-free-ish swirl so plumes roll and curl instead of drifting in straight lines
       const sw = p.size * 0.22; p.vx += Math.sin(p.y * 0.07 + T * 0.9 + p.r * 3) * sw * dt; p.vz += Math.cos(p.x * 0.06 + T * 0.7 + p.r * 5) * sw * dt; p.vy += Math.sin(p.x * 0.05 + p.z * 0.05 + T * 0.6) * sw * 0.4 * dt;
       const k = Math.pow(p.drag, dt); p.vx *= k; p.vy = p.vy * k + p.lift * dt; p.vz *= k;
