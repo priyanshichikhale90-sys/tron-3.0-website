@@ -46,6 +46,14 @@ function layout() {
   if (!film) return;
   doc.style.setProperty('--film', (T.end + 1).toFixed(2));
   blocks.forEach(b => { if (b.el.classList.contains('hero')) return; const h = b.el.offsetHeight; b.el.style.top = ((b.c + 0.5) * vh - h / 2) + 'px'; b.h = h; });
+  frameCopy();
+}
+/* phones: tell the camera where the copy sits, so the vehicle keeps clear of it */
+function frameCopy() {
+  if (!director || !mobQ.matches) return;
+  const end = id => { const b = blocks.find(x => x.el.id === id); return (vh + b.h) / 2; }, off = (el, root) => { let y = 0; for (; el && el !== root; el = el.offsetParent) y += el.offsetTop; return y; };
+  const facts = $('.hero-facts'), jb = blocks.find(b => b.el.id === 'register'), ms = $('#mission'), mh = $('.display', ms);
+  director.frameCopy({ vh, hero: off(facts, $('.hero')) + facts.offsetHeight, mission: (vh - ms.offsetHeight) / 2 + off(mh, ms) + mh.offsetHeight, seats: end('seats'), prizes: end('prizes'), join: end('register'), cta: (vh - jb.h) / 2 + off(joinCta, jb.el) + joinCta.offsetHeight / 2 });
 }
 function jump(key, opts = {}) {
   const target = key === 'top' ? 0 : (blocks.find(b => b.el.id === key) || {}).c;
@@ -79,6 +87,7 @@ function frame(s) {
   const hr = heroCta.getBoundingClientRect(), jr = join.getBoundingClientRect();
   const show = hr.bottom < 70 && !(jr.top < vh * 0.85 && jr.bottom > 0);
   if (show !== reg) { reg = show; doc.classList.toggle('show-reg', show); }
+  const moved = s > 0.05; if (moved !== frame.moved) { frame.moved = moved; doc.classList.toggle('moved', moved); }
   let cur = ''; for (const id of ['mission', 'who', 'schedule', 'prizes']) { const b = blocks.find(x => x.el.id === id); if (s >= b.c - 0.45) cur = id; } if (s > T.finale + 0.05 || Math.abs(s - T.seats) < 0.42) cur = '';
   if (cur !== lastNav) { lastNav = cur; navA.forEach(a => a.toggleAttribute('aria-current', a.dataset.go === cur)); }
   // the Honk words breathe with scroll speed (extrusion) when they're on screen
@@ -90,6 +99,7 @@ async function bootFilm() {
   await new Promise(res => { const sc = document.createElement('script'); sc.src = 'js/tex-' + (q === 'low' ? 'lo' : 'hi') + '.js'; sc.onload = res; sc.onerror = res; document.head.append(sc); });
   await Promise.race([Promise.all([document.fonts.load('600 40px Lexend'), loadLogos()]), new Promise(r => setTimeout(r, 2500))]);
   director = new Director($('#gl'), { quality: q, tex: window.TRON_TEX, launch: launch ? +launch : 0, onReady: () => doc.classList.add('ready') });
+  frameCopy();
   setTimeout(() => doc.classList.add('ready'), 7000);
   if (!touch) lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.9, autoRaf: false });
   let last = performance.now(), frames = 0, slow = 0;
@@ -134,6 +144,7 @@ document.addEventListener('focusin', e => { if (!film || e.target.closest('.draw
 $$('[data-answer]').forEach(b => b.addEventListener('click', () => {
   const yes = b.dataset.answer === 'yes'; $$('[data-answer]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
   $('.pf-yes').hidden = !yes; $('.pf-no').hidden = yes; gsap.fromTo(yes ? '.pf-yes' : '.pf-no', { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.5, ease: 'expo.out' });
+  if (film && mobQ.matches) { const over = $(yes ? '.pf-yes' : '.pf-no').getBoundingClientRect().bottom + 14 - $('.pill-reg').getBoundingClientRect().top; if (over > 0) scrollBy({ top: over, behavior: 'smooth' }); }   // small phones: lift the answer clear of the Register button
   if (yes) { const f = $('#f-fde'); f.checked = true; validate(f, true); }
 }));
 $$('.podium li').forEach(li => { const v = $('.pv', li); if (!v || !v.classList.contains('is-classified')) return; v.tabIndex = 0; v.setAttribute('role', 'button'); v.setAttribute('aria-label', $('b', li).textContent + ' prize: to be announced'); const t = () => li.classList.toggle('is-peek'); v.addEventListener('click', t); v.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t(); } }); });

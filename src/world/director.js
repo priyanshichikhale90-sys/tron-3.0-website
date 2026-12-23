@@ -28,10 +28,10 @@ export const T = {
 
 const shot = (s, pivot, az, el, dist, look, fov, so = 0, roll = 0) => ({ s, pivot: new THREE.Vector3(...pivot), az, el, dist, look: new THREE.Vector3(...look), fov, so, roll });
 /* the ground: establishing → through the letters → along the hull → the side → the engines → locked-off liftoff */
-const ACT1 = m => [
+const ACT1 = (m, h) => [   // h: the phone's establishing shot, fitted between the copy and the clock
   // establishing: a slow push-in while you read (rest, but alive)
-  shot(0.00, [0, 1, 0], m ? 0.1 : 0.38, m ? 0.04 : 0.05, m ? 215 : 96, m ? [0, 44, 8] : [-14, 15.5, 6], m ? 44 : 34),
-  shot(0.24, [0, 1, 0], m ? 0.09 : 0.33, m ? 0.04 : 0.045, m ? 200 : 86, m ? [0, 40, 8] : [-12, 14.5, 6], m ? 44 : 35),
+  shot(0.00, [0, 1, 0], m ? 0.1 : 0.38, m ? 0.04 : 0.05, m ? h.d : 96, m ? [0, h.y, 8] : [-14, 15.5, 6], m ? 44 : 34),
+  shot(0.24, [0, 1, 0], m ? 0.09 : 0.33, m ? 0.04 : 0.045, m ? h.d * 0.93 : 86, m ? [0, h.y - 4, 8] : [-12, 14.5, 6], m ? 44 : 35),
   // the dolly: low across the pad, through the letters
   shot(0.58, [0, -3.5, 0], 0.08, 0.0, m ? 40 : 32, [0, 6, 0], m ? 52 : 44),
   // macro on the livery, then a slow crane up the hull while the statement reads
@@ -167,7 +167,8 @@ export class Director {
     this.acc = { vent: 0, smoke: 0, steam: 0, spark: 0 }; this.lastSep = [0, 0, 0, 0]; this.lastFair = 0;
     this.v = [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()]; this.q = quality;
     this.sunDir = new THREE.Vector3(0, 0, 1); this._dq = new THREE.Quaternion(); this._ax = new THREE.Vector3(1, 0, 0);
-    this.shots1 = buildRig(ACT1(this.mob)); this.shots2 = buildRig(ACT2(this.mob));
+    this.hero = { d: 215, y: 44 }; this.nx = this.ny = 0;
+    this.shots1 = buildRig(ACT1(this.mob, this.hero)); this.shots2 = buildRig(ACT2(this.mob));
     this.ready = (async () => {
       const [planet, sky] = await Promise.all([makePlanet(R, tex), makeSkyDome(tex)]);
       this.planet = planet; this.sky = sky; this.far.add(sky.mesh, planet.group);
@@ -177,13 +178,35 @@ export class Director {
   }
 
   resize() {
-    const w = innerWidth, h = innerHeight, mob = w < 900;
+    // phones: the canvas is as tall as the screen without its address bar, so measure it rather than the window
+    const w = innerWidth, h = this.h = this.renderer.domElement.clientHeight || innerHeight, mob = w < 900;
     const pr = Math.min(devicePixelRatio || 1, this.q === 'high' ? 1.75 : this.q === 'mid' ? 1.35 : 1);
     this.renderer.setPixelRatio(pr); this.renderer.setSize(w, h, false);
     this.camera.aspect = this.farCam.aspect = w / h; this.camera.updateProjectionMatrix(); this.farCam.updateProjectionMatrix();
     this.post.setSize(w, h, pr);
-    if (mob !== this.mob) { this.mob = mob; this.shots1 = buildRig(ACT1(mob)); this.shots2 = buildRig(ACT2(mob)); }
+    if (mob !== this.mob) { this.mob = mob; this.shots1 = buildRig(ACT1(mob, this.hero)); this.shots2 = buildRig(ACT2(mob)); }
+    this.frameCopy(this.copy);
+  }
+  /* phones: the page tells us where its words sit, and the shots are framed to stay clear of them.
+     c = { vh, hero, mission, seats, prizes,
+     join: where the copy ends (px); cta: the middle of the last button } */
+  frameCopy(c) {
+    this.copy = c;
+    if (this.mob && c) {
+      const H = this.h, W = innerWidth, wide = this.wide = W > c.vh * 1.2, ch = W * (wide ? 0.097 : 0.185), top = c.vh - Math.max(30, c.vh * 0.1 - 24) - ch;   // the clock's top edge
+      this.clockY = 1 - 2 * (top + ch / 2) / H;
+      const nose = wide ? 74 : c.hero + Math.max(14, c.vh * 0.025), d = clamp(79.5 * H / Math.max(1, top - 18 - nose), 150, 430);
+      this.hero = { d, y: 54.6 - (0.5 - nose / H) * 0.808 * d };
+      this.shots1 = buildRig(ACT1(true, this.hero));
+    }
+    this.word.group.scale.setScalar(this.mob ? clamp(this.hero.d / 215, 1, 1.8) : 1);
     this.placeClock();
+  }
+  /* phones: slide the picture (px) so the vehicle passes beside or below the words, never behind them */
+  nudge(s) {
+    const c = this.copy; if (!this.mob || !c) return [0, 0]; const H = this.h, W = innerWidth, below = (y, at) => clamp(y - at * H, 0, H * 0.16);
+    const mi = bump(s, 2.95, 3.2, 3.42, 3.7), se = bump(s, 4.84, 5.0, 5.12, 5.4), pl = bump(s, 5.5, 5.82, 6.02, 6.3), pr = bump(s, 6.55, 6.76, 6.9, 7.15), en = ss(rng(s, 7.6, 8.05));
+    return [(this.wide ? 0.25 * W * (1 - ss(rng(s, 0.08, 0.5))) : 0) + mi * (this.wide ? -0.155 : -0.085) * W + pl * (Math.min(0.34 * W, 170) - 0.086 * H), mi * below(c.mission + 12, 0.455) + se * below(c.seats + 16, 0.815) + pr * below(c.prizes + 12, 0.705) + en * Math.max(c.cta - 0.548 * H, c.join + 8 - 0.75 * H)];
   }
   /* desktop: standing on the sign, flush with its first letter. Mobile: hovering low in front, as wide as the screen allows */
   placeClock() {
@@ -192,9 +215,9 @@ export class Director {
       this.word.face.geometry.computeBoundingBox(); const b = this.word.face.geometry.boundingBox, k = (b.max.x - b.min.x) / (CLOCK_SPAN + 1) * 0.89;   // it stops short of the white hull
       this.word.group.add(g); g.position.set(b.min.x + k / 2, b.max.y + k * 4.1, 0); g.scale.setScalar(k);
     } else {
-      this.act1.add(g); const c = sampleRig(this.shots1, 0, { pivot: new THREE.Vector3(), pos: new THREE.Vector3(), look: new THREE.Vector3() }), cam = this.camera.clone();
+      this.act1.add(g); const c = sampleRig(this.shots1, 0, { pivot: new THREE.Vector3(), pos: new THREE.Vector3(), look: new THREE.Vector3() }), cam = this.camera.clone(); cam.clearViewOffset();
       cam.position.copy(c.pos); cam.fov = c.fov; cam.lookAt(c.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-      const d = 120, w = 2 * d * Math.tan(c.fov * Math.PI / 360) * cam.aspect, k = w * 0.84 / CLOCK_SPAN, at = new THREE.Vector3(0, -0.725, 0.5).unproject(cam).sub(cam.position).normalize();
+      const d = 120, w = 2 * d * Math.tan(c.fov * Math.PI / 360) * cam.aspect, k = w * (this.wide ? 0.44 : 0.84) / CLOCK_SPAN, at = new THREE.Vector3(0, this.clockY ?? -0.725, 0.5).unproject(cam).sub(cam.position).normalize();
       at.multiplyScalar(d / at.dot(cam.getWorldDirection(new THREE.Vector3()))).add(cam.position); g.quaternion.copy(cam.quaternion); g.scale.setScalar(k);
       g.position.copy(at).add(new THREE.Vector3(-CLOCK_SPAN / 2 * k, -3 * k, 0).applyQuaternion(cam.quaternion));
     }
@@ -238,7 +261,9 @@ export class Director {
     c.pos.x += this.mxs * 2.6 * hand + sx * 0.25; c.pos.y += -this.mys * 1.2 * hand + sy * 0.25;
     const cam = this.camera; cam.position.copy(c.pos); cam.lookAt(c.look); cam.rotateZ(c.roll);
     const dist = cam.position.distanceTo(c.look); cam.near = clamp(dist * 0.006, 0.25, 40); cam.far = 60000;
-    if (cam.fov !== c.fov || this._n !== cam.near) { cam.fov = c.fov; this._n = cam.near; cam.updateProjectionMatrix(); }
+    const [nx, ny] = this.nudge(s), moved = nx !== this.nx || ny !== this.ny;
+    if (moved) { this.nx = nx; this.ny = ny; for (const k of [cam, this.farCam]) { if (nx || ny) k.setViewOffset(innerWidth, this.h, -nx, -ny, innerWidth, this.h); else k.clearViewOffset(); } }
+    if (moved || cam.fov !== c.fov || this._n !== cam.near) { cam.fov = c.fov; this._n = cam.near; cam.updateProjectionMatrix(); }
 
     /* ---------- the vehicle ---------- */
     const ign = ss(rng(s, T.ignite, T.ignite + 0.08)), bIgn = ss(rng(s, T.ignite + 0.04, T.release));
@@ -290,7 +315,7 @@ export class Director {
       const U = this.planet.U; U.uSun.value.copy(sun); U.uCam.value.copy(fc.position); U.uT.value = t;
       this.planet.group.visible = act2; this.planet.setInside(altKm < 95);
       const night = act2 ? 1 - ss(rng(s, T.sunrise - 0.15, T.flare)) : 0;
-      U.uExposure.value = lerp(1, 1.5, night * ss(rng(s, T.turn, T.who)));
+      U.uExposure.value = lerp(1, 1.5, night * ss(rng(s, T.turn, T.who))) * (mob ? 1 - 0.5 * bump(s, 3.9, 4.08, 4.36, 4.6) : 1);   // phones: the copy lies over the city lights
       const beat = 0.87 * rng(s, T.who + 0.35, T.plan - 0.2);                   // the last call looks at the stars: hold the ground track so later views keep theirs
       const drift = Math.max(0, s - T.cut - beat) * 0.011 + t * 0.00003;               // orbital motion: the surface flows toward us
       this.planet.earth.quaternion.copy(this._dq.setFromAxisAngle(this._ax, drift)).multiply(this.planet.baseQ); this.planet.clouds.quaternion.copy(this.planet.earth.quaternion);
@@ -303,7 +328,7 @@ export class Director {
 
     /* ---------- light follows the story ---------- */
     if (!act2) {
-      this.scene.environment = this.env.pad; this.scene.fog.density = 0.0019;
+      this.scene.environment = this.env.pad; this.scene.fog.density = mob ? 0.0019 * lerp(Math.min(1, 215 / this.hero.d), 1, rng(s, 0.2, 0.5)) : 0.0019;
       // anticipation without numbers: the floodlights die one bank at a time, then the light comes from below
       const dimK = [0, 1, 2, 3].map(i => { const a0 = T.dim + i * 0.1, k = 1 - ss(rng(s, a0, a0 + 0.08)), stut = s > a0 - 0.05 && s < a0 + 0.04 ? (Math.sin(t * 47 + i * 3) > 0.2 ? 1 : 0.45) : 1; return k * stut; });
       this.pad.flares.forEach((f, i) => { f.material.opacity = 0.85 * dimK[i]; });
@@ -344,7 +369,7 @@ export class Director {
     // the sun in the lens: anamorphic streak strength + exposure dip as it breaks the limb
     const sp = {}; this.v[3].copy(this.farCam.position).addScaledVector(sun, 2e5).project(this.farCam);
     F.uSunPos.value.set((this.v[3].x + 1) / 2, (this.v[3].y + 1) / 2); F.uSunI.value = act2 && this.v[3].z < 1 ? ss(rng(s, T.sunrise - 0.1, T.flare - 0.1)) * (0.6 + 0.4 * bump(s, T.flare - 0.3, T.flare, T.flare + 0.05, T.end)) : 0;
-    this.renderer.toneMappingExposure = act2 ? lerp(1.05, 0.82, ss(rng(s, T.sunrise, T.flare))) : 0.95;
+    this.renderer.toneMappingExposure = act2 ? lerp(1.05, 0.82, ss(rng(s, T.sunrise, T.flare))) : 0.95 * (mob ? 1 - 0.76 * bump(s, 0.74, 1.0, 1.24, 1.42) : 1);   // phones: the statement lies across the white hull, so the light drops for it
     if (this.post.bloom) this.post.bloom.strength = 0.55 + clamp(core, 0, 1.3) * 0.15;
 
     this.smoke.update(dt, act2 ? -1e9 : GROUND_Y, !act2 && s < T.ignite - 0.2 ? 7 : 1);   // scrolled back before launch: the exhaust clears quickly
