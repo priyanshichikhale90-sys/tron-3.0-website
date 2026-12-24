@@ -36,6 +36,7 @@ $$('[data-field]').forEach(el => {
   if (v === null || v === '') { if (k === 'launchTime') { el.textContent = ''; return; } el.innerHTML = TBA; el.classList.add('is-tba'); if (el.hasAttribute('data-classified')) el.classList.add('is-classified'); }
   else el.textContent = v;
 });
+const regSoon = () => !!opens && Date.now() < +opens;
 const regClosed = closes && Date.now() > closes.getTime();
 const endpoint = C.registration && C.registration.endpoint, external = C.registration && C.registration.externalUrl;
 
@@ -120,7 +121,7 @@ async function bootFilm() {
 /* ------------------------------------------------ drawers */
 let openD = null, opener = null;
 function openDrawer(name) {
-  if (name === 'register' && external) { open(external, '_blank', 'noopener'); return; }
+  if (name === 'register' && external && !regSoon()) { open(external, '_blank', 'noopener'); return; }
   const d = $('#d-' + name); if (!d) return; if (openD) closeDrawers(false);
   opener = document.activeElement; openD = d; d.hidden = false; $$('[aria-controls="d-' + name + '"]').forEach(b => b.setAttribute('aria-expanded', 'true'));
   requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('is-open')));
@@ -158,9 +159,12 @@ if (launch) { heroClock(); setInterval(heroClock, 5000); }
 if (launch) { countdown(); setInterval(countdown, 30000); $$('[data-calendar]').forEach(e => e.hidden = false); }
 $$('[data-ics]').forEach(b => b.addEventListener('click', () => {
   if (!launch) return; const end = launchEnd || new Date(+launch + 8 * 3600e3), f = t => t.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
-  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tarento//TRON 3.0//EN', 'BEGIN:VEVENT', 'UID:tron3-launch@tarento', 'DTSTAMP:' + f(new Date()), 'DTSTART:' + f(launch), 'DTEND:' + f(end), 'SUMMARY:TRON 3.0: Agentic Outbound Hackathon', 'DESCRIPTION:Build AI agents that find, reach and win customers.', C.venue ? 'LOCATION:' + C.venue : '', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = 'tron-3-launch.ics'; document.body.append(a); a.click(); a.remove();
+  saveIcs('tron-3-launch.ics', ['UID:tron3-launch@tarento', 'DTSTART:' + f(launch), 'DTEND:' + f(end), 'SUMMARY:TRON 3.0: Agentic Outbound Hackathon', 'DESCRIPTION:Build AI agents that find, reach and win customers.', C.venue ? 'LOCATION:' + C.venue : '']);
 }));
+function saveIcs(file, event) {
+  const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tarento//TRON 3.0//EN', 'BEGIN:VEVENT', 'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, ''), ...event, 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a.download = file; document.body.append(a); a.click(); a.remove();
+}
 
 /* ------------------------------------------------ registration */
 const form = $('[data-form]'), done = $('[data-done]'), closedEl = $('[data-closed]'), submit = $('[data-submit]'), status = $('[data-status]');
@@ -173,6 +177,22 @@ function validate(i, quiet) {
 }
 if (!endpoint) $('[data-preview]').hidden = false;
 if (regClosed) { form.hidden = true; closedEl.hidden = false; }
+/* before registration opens, every Register button says when it does and the drawer offers a reminder; it all flips by itself on time */
+const soonEl = $('[data-soon]'), regBtns = $$('[data-open="register"] > .btn-label'), closingEl = $('[data-field="closingLine"]'), closingHtml = closingEl.innerHTML;
+const regWidth = () => { const w = $('.top-reg').offsetWidth; if (w) doc.style.setProperty('--reg-w', w + 'px'); };
+function regPhase() {
+  const soon = regSoon(), label = soon ? 'Register from ' + fShort(opens) : 'Register';
+  doc.classList.toggle('reg-soon', soon); regBtns.forEach(b => b.textContent = label); $('[data-reg-link]').textContent = soon ? label : 'Register now';
+  if (!regClosed) { form.hidden = soon; soonEl.hidden = !soon; }
+  closingEl.innerHTML = soon ? 'Seats are for certified FDEs. Registration opens on <strong>' + esc(fDay(opens)) + '</strong>.' : closingHtml;
+  if (soon) { $('[data-opening-date]').textContent = fDay(opens); setTimeout(regPhase, Math.min(opens - Date.now() + 50, 2e9)); } else if (opens && !regClosed) $('[data-field="regState"]').textContent = 'Open now';
+  regWidth();
+}
+regPhase(); document.fonts.ready.then(regWidth);
+$('[data-remind]').addEventListener('click', () => {
+  const day = String(C.registrationOpens).slice(0, 10).replace(/-/g, '');
+  saveIcs('tron-3-registration.ics', ['UID:tron3-registration@tarento', 'DTSTART;VALUE=DATE:' + day, 'SUMMARY:TRON 3.0: registration opens', 'DESCRIPTION:The first 15 teams get a place. Register at ' + location.origin + location.pathname]);
+});
 $$('input', form).forEach(i => { i.addEventListener('blur', () => { if (i.value) validate(i); }); i.addEventListener('input', () => validate(i, !i.closest('.field').classList.contains('is-invalid'))); if (i.type === 'checkbox') i.addEventListener('change', () => validate(i)); });
 form.addEventListener('submit', e => {
   e.preventDefault(); if (submit.classList.contains('is-loading')) return;

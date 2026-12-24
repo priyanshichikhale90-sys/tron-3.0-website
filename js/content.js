@@ -12,7 +12,7 @@ window.TRON_CONTENT = {
   launch: '2027-01-05T10:00:00+05:30',          // Hackathon start, e.g. '2027-02-14T09:30:00+05:30'
   launchEnd: '2027-01-09T12:30:00+05:30',       // Optional: when building ends (used for the calendar entry)
   finale: '2027-01-09T10:00:00+05:30',          // Finale / demo day, e.g. '2027-02-16T16:00:00+05:30'
-  registrationOpens: '2026-12-28T00:00:00+05:30', // the schedule says "Opens …" until this moment, then "Open now"
+  registrationOpens: '2026-12-28T00:00:00+05:30', // until this moment every Register button shows the opening date; then the form opens by itself
   registrationCloses: '2027-01-04T23:59:59+05:30', // e.g. '2027-02-07T23:59:00+05:30' (form closes automatically after this)
   timezoneLabel: null,   // Shown after times, e.g. 'IST'
   venue: null,           // e.g. 'Tarento Bengaluru, 4th floor' or 'Online'

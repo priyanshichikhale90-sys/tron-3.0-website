@@ -26,7 +26,7 @@
   .film:not(.ready){overflow:hidden}
   .film:not(.ready) :is(.top,.track,.pill-reg,.skip){visibility:hidden}
 </style>
-<link rel="stylesheet" href="css/v4.css?v=a3f09dc7">
+<link rel="stylesheet" href="css/v4.css?v=cb87c16d">
 <script>
   (function (d) {
     d.classList.remove('no-js'); d.classList.add('js');
@@ -86,7 +86,7 @@
       <button class="btn btn-fill btn-lg hero-cta" type="button" data-open="register" data-magnetic><span class="btn-label">Register</span><span class="btn-arrow" aria-hidden="true">→</span></button>
       <a class="text-link" href="#mission" data-go="mission">Read the brief</a>
     </div>
-    <p class="hero-clock" data-hero-clock hidden><span>Launch in</span> <b data-hero-clock-value></b></p>
+    <p class="hero-clock" data-hero-clock hidden><span>Hackathon launches in</span> <b data-hero-clock-value></b></p>
     <dl class="hero-facts">
       <div><dt>By</dt><dd><img src="assets/logo/tarento.svg" width="207" height="48" alt="Tarento"></dd></div>
       <div><dt>Who</dt><dd>Certified FDEs</dd></div>
@@ -123,7 +123,7 @@
         <button type="button" class="chip" data-answer="yes" aria-pressed="false">Yes</button>
         <button type="button" class="chip" data-answer="no" aria-pressed="false">Not yet</button>
       </div>
-      <p class="pf pf-yes" aria-live="polite" hidden>You're eligible. <button type="button" class="text-link" data-open="register">Register now</button></p>
+      <p class="pf pf-yes" aria-live="polite" hidden>You're eligible. <button type="button" class="text-link" data-open="register" data-reg-link>Register now</button></p>
       <p class="pf pf-no" aria-live="polite" hidden>TRON 3.0 is open to certified FDEs only.</p>
     </div>
   </section>
@@ -132,7 +132,7 @@
     <p class="kicker">Registration</p>
     <h2 class="display" id="seats-title">Registrations are limited to the first <em>15&nbsp;teams</em> only.</h2>
     <div role="timer" aria-live="off" data-seats-clock hidden>
-      <p class="seats-label">Registration closes in</p>
+      <p class="seats-label" data-seats-label>Registration closes in</p>
       <span class="sr" data-seats-spoken></span>
       <ul class="trio seats-clock" aria-hidden="true">
         <li><b>Days</b><span class="honk" data-unit="d"></span></li>
@@ -208,6 +208,11 @@
       <p class="done-text">We've registered <strong data-done-email></strong> for TRON 3.0. Launch: <span data-field="launchShort">TBA</span>.</p>
       <div class="done-actions"><button type="button" class="btn btn-ghost btn-md" data-ics data-calendar hidden><span class="btn-label">Add to calendar</span></button><button type="button" class="text-link" data-edit>Edit my details</button></div>
     </div>
+    <div class="done" data-soon hidden>
+      <h3 class="done-title">Registration opens on <span data-opening-date>TBA</span>.</h3>
+      <p class="done-text">The first 15 teams get a place. Come back then to register your team.</p>
+      <div class="done-actions"><button type="button" class="btn btn-ghost btn-md" data-remind><span class="btn-label">Add a reminder to my calendar</span></button></div>
+    </div>
     <div class="done" data-closed hidden><h3 class="done-title">Registration has closed.</h3><p class="done-text">Registration closed on <span data-field="closingDate">TBA</span>.</p></div>
   </div>
 </div>
@@ -223,8 +228,8 @@
   </div>
 </div>
 
-<script src="js/content.js?v=a3f09dc7"></script>
-<script src="js/seats.js?v=a3f09dc7"></script>
-<script src="js/app.js?v=a3f09dc7" onerror="TRON_FALLBACK()"></script>
+<script src="js/content.js?v=cb87c16d"></script>
+<script src="js/seats.js?v=cb87c16d"></script>
+<script src="js/app.js?v=cb87c16d" onerror="TRON_FALLBACK()"></script>
 </body>
 </html>
