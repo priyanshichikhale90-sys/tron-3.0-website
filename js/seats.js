@@ -12,12 +12,12 @@
     u.el.innerHTML = v.split('').map(function (c) { return '<i>' + c + '</i>'; }).join('');
   }
   function tick() {
-    var soon = Date.now() < opens, end = soon ? opens : closes, verb = soon ? 'opens' : 'closes', l = 'Registration ' + verb + ' in'; if (label.textContent !== l) label.textContent = l;
+    var soon = Date.now() < opens, end = soon ? opens : closes, what = soon ? 'Registrations start' : 'Registration closes', l = what + ' in'; if (label.textContent !== l) label.textContent = l;
     var left = Math.ceil((end - Date.now()) / 1000);
     if (left <= 0) { clock.hidden = true; note.textContent = 'Registration has closed.'; return; }
     var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60);
     [d, h, m, left % 60].forEach(function (n, i) { set(units[i], n); });
-    var t = d + ' days, ' + h + ' hours and ' + m + ' minutes until registration ' + verb; if (t !== lastSpoken) spoken.textContent = lastSpoken = t;
+    var t = d + ' days, ' + h + ' hours and ' + m + ' minutes until ' + what.toLowerCase(); if (t !== lastSpoken) spoken.textContent = lastSpoken = t;
     clock.hidden = false;
     setTimeout(tick, (end - Date.now()) % 1000 + 5);   // land just after each whole second
   }

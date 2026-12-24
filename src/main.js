@@ -28,7 +28,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const P = C.prizes || {};
 const F = { launchShort: launch ? fShort(launch) + ' ' + launch.getFullYear() : null, launchDate: launch ? fDay(launch) : null, launchTime: launch ? fTime(launch) : '', finaleDate: finale ? fDay(finale) : null, closingDate: closes ? fDay(closes) : null, venue: C.venue, teamSize: C.teamSize, prize1: P.first, prize2: P.second, prize3: P.third };
 const H = { planHeadline: launch ? 'Clear your calendar for <em>' + esc(fShort(launch)) + '.</em>' : null, rewardHeadline: P.top ? 'The best agent brings home <em>' + esc(P.top) + '.</em>' : null, closingLine: closes ? 'Seats are for certified FDEs. Registration closes on <strong>' + esc(fDay(closes)) + '</strong>.' : null, rewardNote: (P.first || P.second || P.third) ? esc(P.note || '') : null,
-  regState: opens && Date.now() < +opens ? 'Opens ' + esc(fShort(opens)) : closes && Date.now() > +closes ? 'Closed' : null };
+  regState: opens && Date.now() < +opens ? 'Starts ' + esc(fShort(opens)) : closes && Date.now() > +closes ? 'Closed' : null };
 $$('[data-field]').forEach(el => {
   const k = el.dataset.field;
   if (k in H) { if (H[k] !== null) { el.innerHTML = H[k]; if (H[k] === '') el.hidden = true; } return; }
@@ -181,17 +181,17 @@ if (regClosed) { form.hidden = true; closedEl.hidden = false; }
 const soonEl = $('[data-soon]'), regBtns = $$('[data-open="register"] > .btn-label'), closingEl = $('[data-field="closingLine"]'), closingHtml = closingEl.innerHTML;
 const regWidth = () => { const w = $('.top-reg').offsetWidth; if (w) doc.style.setProperty('--reg-w', w + 'px'); };
 function regPhase() {
-  const soon = regSoon(), label = soon ? 'Register from ' + fShort(opens) : 'Register';
+  const soon = regSoon(), label = soon ? 'Registrations start ' + fShort(opens) : 'Register';
   doc.classList.toggle('reg-soon', soon); regBtns.forEach(b => b.textContent = label); $('[data-reg-link]').textContent = soon ? label : 'Register now';
   if (!regClosed) { form.hidden = soon; soonEl.hidden = !soon; }
-  closingEl.innerHTML = soon ? 'Seats are for certified FDEs. Registration opens on <strong>' + esc(fDay(opens)) + '</strong>.' : closingHtml;
+  closingEl.innerHTML = soon ? 'Seats are for certified FDEs. Registrations start on <strong>' + esc(fDay(opens)) + '</strong>.' : closingHtml;
   if (soon) { $('[data-opening-date]').textContent = fDay(opens); setTimeout(regPhase, Math.min(opens - Date.now() + 50, 2e9)); } else if (opens && !regClosed) $('[data-field="regState"]').textContent = 'Open now';
   regWidth();
 }
 regPhase(); document.fonts.ready.then(regWidth);
 $('[data-remind]').addEventListener('click', () => {
   const day = String(C.registrationOpens).slice(0, 10).replace(/-/g, '');
-  saveIcs('tron-3-registration.ics', ['UID:tron3-registration@tarento', 'DTSTART;VALUE=DATE:' + day, 'SUMMARY:TRON 3.0: registration opens', 'DESCRIPTION:The first 15 teams get a place. Register at ' + location.origin + location.pathname]);
+  saveIcs('tron-3-registration.ics', ['UID:tron3-registration@tarento', 'DTSTART;VALUE=DATE:' + day, 'SUMMARY:TRON 3.0: registrations start', 'DESCRIPTION:The first 15 teams get a place. Register at ' + location.origin + location.pathname]);
 });
 $$('input', form).forEach(i => { i.addEventListener('blur', () => { if (i.value) validate(i); }); i.addEventListener('input', () => validate(i, !i.closest('.field').classList.contains('is-invalid'))); if (i.type === 'checkbox') i.addEventListener('change', () => validate(i)); });
 form.addEventListener('submit', e => {
