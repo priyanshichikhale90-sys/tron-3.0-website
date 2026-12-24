@@ -12,7 +12,7 @@
     u.el.innerHTML = v.split('').map(function (c) { return '<i>' + c + '</i>'; }).join('');
   }
   function tick() {
-    var soon = Date.now() < opens, end = soon ? opens : closes, what = soon ? 'Registrations start' : 'Registration closes', l = what + ' in'; if (label.textContent !== l) label.textContent = l;
+    var soon = Date.now() < opens, end = soon ? opens : closes, what = soon ? 'Registration starts' : 'Registration closes', l = what + ' in'; if (label.textContent !== l) label.textContent = l;
     var left = Math.ceil((end - Date.now()) / 1000);
     if (left <= 0) { clock.hidden = true; note.textContent = 'Registration has closed.'; return; }
     var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60);

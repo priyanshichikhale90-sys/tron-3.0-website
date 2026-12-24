@@ -181,17 +181,17 @@ if (regClosed) { form.hidden = true; closedEl.hidden = false; }
 const soonEl = $('[data-soon]'), regBtns = $$('[data-open="register"] > .btn-label'), closingEl = $('[data-field="closingLine"]'), closingHtml = closingEl.innerHTML;
 const regWidth = () => { const w = $('.top-reg').offsetWidth; if (w) doc.style.setProperty('--reg-w', w + 'px'); };
 function regPhase() {
-  const soon = regSoon(), label = soon ? 'Registrations start ' + fShort(opens) : 'Register';
+  const soon = regSoon(), label = soon ? 'Registration starts on ' + fShort(opens) : 'Register';
   doc.classList.toggle('reg-soon', soon); regBtns.forEach(b => b.textContent = label); $('[data-reg-link]').textContent = soon ? label : 'Register now';
   if (!regClosed) { form.hidden = soon; soonEl.hidden = !soon; }
-  closingEl.innerHTML = soon ? 'Seats are for certified FDEs. Registrations start on <strong>' + esc(fDay(opens)) + '</strong>.' : closingHtml;
+  closingEl.innerHTML = soon ? 'Seats are for certified FDEs. Registration starts on <strong>' + esc(fDay(opens)) + '</strong>.' : closingHtml;
   if (soon) { $('[data-opening-date]').textContent = fDay(opens); setTimeout(regPhase, Math.min(opens - Date.now() + 50, 2e9)); } else if (opens && !regClosed) $('[data-field="regState"]').textContent = 'Open now';
   regWidth();
 }
 regPhase(); document.fonts.ready.then(regWidth);
 $('[data-remind]').addEventListener('click', () => {
   const day = String(C.registrationOpens).slice(0, 10).replace(/-/g, '');
-  saveIcs('tron-3-registration.ics', ['UID:tron3-registration@tarento', 'DTSTART;VALUE=DATE:' + day, 'SUMMARY:TRON 3.0: registrations start', 'DESCRIPTION:The first 15 teams get a place. Register at ' + location.origin + location.pathname]);
+  saveIcs('tron-3-registration.ics', ['UID:tron3-registration@tarento', 'DTSTART;VALUE=DATE:' + day, 'SUMMARY:TRON 3.0: registration starts', 'DESCRIPTION:The first 15 teams get a place. Register at ' + location.origin + location.pathname]);
 });
 $$('input', form).forEach(i => { i.addEventListener('blur', () => { if (i.value) validate(i); }); i.addEventListener('input', () => validate(i, !i.closest('.field').classList.contains('is-invalid'))); if (i.type === 'checkbox') i.addEventListener('change', () => validate(i)); });
 form.addEventListener('submit', e => {
