@@ -27,6 +27,7 @@ window.TRON_CONTENT = {
   },
 
   registration: {
+    // Until one of these is filled in, every Register button says "Registration opens soon."
     // Choose ONE way to collect registrations:
     // 1. endpoint: the form POSTs JSON { name, email, team, fde, source } here
     //    (e.g. a Power Automate / Google Apps Script / Formspree URL).

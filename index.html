@@ -26,7 +26,7 @@
   .film:not(.ready){overflow:hidden}
   .film:not(.ready) :is(.top,.track,.pill-reg,.skip){visibility:hidden}
 </style>
-<link rel="stylesheet" href="css/v4.css?v=5b6b0091">
+<link rel="stylesheet" href="css/v4.css?v=1fa3d99a">
 <script>
   (function (d) {
     d.classList.remove('no-js'); d.classList.add('js');
@@ -209,9 +209,9 @@
       <div class="done-actions"><button type="button" class="btn btn-ghost btn-md" data-ics data-calendar hidden><span class="btn-label">Add to calendar</span></button><button type="button" class="text-link" data-edit>Edit my details</button></div>
     </div>
     <div class="done" data-soon hidden>
-      <h3 class="done-title">Registration starts on <span data-opening-date>TBA</span>.</h3>
-      <p class="done-text">The first 15 teams get a place. Come back then to register your team.</p>
-      <div class="done-actions"><button type="button" class="btn btn-ghost btn-md" data-remind><span class="btn-label">Add a reminder to my calendar</span></button></div>
+      <h3 class="done-title" data-soon-title>Registration opens soon.</h3>
+      <p class="done-text" data-soon-text>The first 15 teams get a place. Please check back shortly to register your team.</p>
+      <div class="done-actions" data-soon-actions hidden><button type="button" class="btn btn-ghost btn-md" data-remind><span class="btn-label">Add a reminder to my calendar</span></button></div>
     </div>
     <div class="done" data-closed hidden><h3 class="done-title">Registration has closed.</h3><p class="done-text">Registration closed on <span data-field="closingDate">TBA</span>.</p></div>
   </div>
@@ -228,8 +228,8 @@
   </div>
 </div>
 
-<script src="js/content.js?v=5b6b0091"></script>
-<script src="js/seats.js?v=5b6b0091"></script>
-<script src="js/app.js?v=5b6b0091" onerror="TRON_FALLBACK()"></script>
+<script src="js/content.js?v=1fa3d99a"></script>
+<script src="js/seats.js?v=1fa3d99a"></script>
+<script src="js/app.js?v=1fa3d99a" onerror="TRON_FALLBACK()"></script>
 </body>
 </html>

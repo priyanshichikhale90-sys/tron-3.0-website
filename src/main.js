@@ -183,9 +183,13 @@ const regWidth = () => { const w = $('.top-reg').offsetWidth; if (w) doc.style.s
 function regPhase() {
   const soon = regSoon(), label = soon ? 'Registration starts on ' + fShort(opens) : 'Register';
   doc.classList.toggle('reg-soon', soon); regBtns.forEach(b => b.textContent = label); $('[data-reg-link]').textContent = soon ? label : 'Register now';
-  if (!regClosed) { form.hidden = soon; soonEl.hidden = !soon; }
+  const wait = !soon && !regClosed && !endpoint && !external;   // open by date, but no form is linked in content.js yet: never take details we can't save
+  if (!regClosed) { form.hidden = soon || wait; soonEl.hidden = !(soon || wait); }
+  if (wait) $('[data-seats-note]').textContent = 'Registration opens soon and closes at the end of 4 January, India time.';
   closingEl.innerHTML = soon ? 'Seats are for certified FDEs. Registration starts on <strong>' + esc(fDay(opens)) + '</strong>.' : closingHtml;
-  if (soon) { $('[data-opening-date]').textContent = fDay(opens); setTimeout(regPhase, Math.min(opens - Date.now() + 50, 2e9)); } else if (opens && !regClosed) $('[data-field="regState"]').textContent = 'Open now';
+  $('[data-soon-title]').innerHTML = soon ? 'Registration starts on <span data-opening-date>' + esc(fDay(opens)) + '</span>.' : 'Registration opens soon.';
+  $('[data-soon-text]').textContent = 'The first 15 teams get a place. ' + (soon ? 'Come back then' : 'Please check back shortly') + ' to register your team.'; $('[data-soon-actions]').hidden = !soon;
+  if (soon) { setTimeout(regPhase, Math.min(opens - Date.now() + 50, 2e9)); } else if (opens && !regClosed) $('[data-field="regState"]').textContent = wait ? 'Opening soon' : 'Open now';
   regWidth();
 }
 regPhase(); document.fonts.ready.then(regWidth);
