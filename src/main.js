@@ -121,7 +121,7 @@ async function bootFilm() {
 /* ------------------------------------------------ drawers */
 let openD = null, opener = null;
 function openDrawer(name) {
-  if (name === 'register' && external && !regSoon()) { open(external, '_blank', 'noopener'); return; }
+  if (name === 'register' && external && !regSoon() && !(closes && Date.now() > +closes)) { open(external, '_blank', 'noopener'); return; }
   const d = $('#d-' + name); if (!d) return; if (openD) closeDrawers(false);
   opener = document.activeElement; openD = d; d.hidden = false; $$('[aria-controls="d-' + name + '"]').forEach(b => b.setAttribute('aria-expanded', 'true'));
   requestAnimationFrame(() => requestAnimationFrame(() => d.classList.add('is-open')));

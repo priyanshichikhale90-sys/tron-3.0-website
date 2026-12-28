@@ -34,6 +34,6 @@ window.TRON_CONTENT = {
     endpoint: null,
     // 2. externalUrl: every Register button links out to this form instead
     //    (e.g. a Microsoft Forms or Google Forms link).
-    externalUrl: null
+    externalUrl: 'https://forms.cloud.microsoft/r/9yjw6DEjwg'
   }
 };
