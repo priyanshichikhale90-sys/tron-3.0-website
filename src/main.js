@@ -26,14 +26,14 @@ const fShort = t => t.toLocaleDateString('en-GB', { day: 'numeric', month: 'shor
 const fTime = t => t.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }) + tzName(t);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const P = C.prizes || {};
-const F = { launchShort: launch ? fShort(launch) + ' ' + launch.getFullYear() : null, launchDate: launch ? fDay(launch) : null, launchTime: launch ? fTime(launch) : '', finaleDate: finale ? fDay(finale) : null, closingDate: closes ? fDay(closes) : null, venue: C.venue, teamSize: C.teamSize, prize1: P.first, prize2: P.second, prize3: P.third };
+const F = { launchDay: launch ? fShort(launch) : null, launchYear: launch ? ' ' + launch.getFullYear() : '', finaleDay: finale ? fShort(finale) : null, finaleYear: finale ? ' ' + finale.getFullYear() : '', launchShort: launch ? fShort(launch) + ' ' + launch.getFullYear() : null, launchDate: launch ? fDay(launch) : null, launchTime: launch ? fTime(launch) : '', finaleDate: finale ? fDay(finale) : null, closingDate: closes ? fDay(closes) : null, venue: C.venue, teamSize: C.teamSize, prize1: P.first, prize2: P.second, prize3: P.third };
 const H = { planHeadline: launch ? 'Clear your calendar for <em>' + esc(fShort(launch)) + '.</em>' : null, rewardHeadline: P.top ? 'The best agent brings home <em>' + esc(P.top) + '.</em>' : null, closingLine: closes ? 'Seats are for certified FDEs. Registration closes on <strong>' + esc(fDay(closes)) + '</strong>.' : null, rewardNote: (P.first || P.second || P.third) ? esc(P.note || '') : null,
   regState: opens && Date.now() < +opens ? 'Starts ' + esc(fShort(opens)) : closes && Date.now() > +closes ? 'Closed' : null };
 $$('[data-field]').forEach(el => {
   const k = el.dataset.field;
   if (k in H) { if (H[k] !== null) { el.innerHTML = H[k]; if (H[k] === '') el.hidden = true; } return; }
   const v = F[k]; if (v === undefined) return;
-  if (v === null || v === '') { if (k === 'launchTime') { el.textContent = ''; return; } el.innerHTML = TBA; el.classList.add('is-tba'); if (el.hasAttribute('data-classified')) el.classList.add('is-classified'); }
+  if (v === null || v === '') { if (k === 'launchTime' || k.endsWith('Year')) { el.textContent = ''; return; } el.innerHTML = TBA; el.classList.add('is-tba'); if (el.hasAttribute('data-classified')) el.classList.add('is-classified'); }
   else el.textContent = v;
 });
 const regSoon = () => !!opens && Date.now() < +opens;

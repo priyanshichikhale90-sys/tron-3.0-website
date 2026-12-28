@@ -348,7 +348,8 @@ abbr[title]{text-decoration:none;cursor:help}
   .opt,.field-hint,.form-preview{color:var(--mute)}
   .field-hint,.form-preview,.done-text{font-weight:400}
 }
-/* narrower phones: the four hero facts keep to one line each */
+/* phones: the four hero facts keep to one line each, so the dates drop their year */
+@media (max-width:599px){.hero-facts .yr{display:none}}
 @media (max-width:389px){
   .hero-facts{gap:8px;padding:11px 12px}
   .hero-facts dt{letter-spacing:.03em}.hero-facts dd{font-size:13px}.hero-facts dd img{height:13px}
